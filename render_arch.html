@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { margin: 0; padding: 0; background: #090e1a; overflow: hidden; }
+  </style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" style="background-color: #090e1a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <defs>
+    <filter id="glow-cyan" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+    <pattern id="grid-dots" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#1e293b" />
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="780" fill="#090e1a" />
+  <rect width="1200" height="780" fill="url(#grid-dots)" opacity="0.6" />
+
+  <!-- HEADER -->
+  <g transform="translate(40, 35)">
+    <rect x="0" y="0" width="38" height="38" rx="8" fill="#0f172a" stroke="#0284c7" stroke-width="2" />
+    <text x="19" y="25" text-anchor="middle" fill="#38bdf8" font-size="18" font-weight="bold">A</text>
+    
+    <text x="50" y="20" fill="#f8fafc" font-size="18" font-weight="bold" letter-spacing="-0.5px">Aether Designer — Deployed Cloud Architecture</text>
+    <text x="50" y="36" fill="#94a3b8" font-size="11">Production Environment Topology • Hosting Domain: flow.netdev.be • Pinned Region: europe-west1</text>
+    
+    <!-- Pills -->
+    <rect x="760" y="8" width="115" height="24" rx="12" fill="#0284c7" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1" />
+    <text x="817" y="24" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="600">YOUR_GCP_PROJECT_ID</text>
+
+    <rect x="885" y="8" width="135" height="24" rx="12" fill="#d97706" fill-opacity="0.2" stroke="#fbbf24" stroke-width="1" />
+    <text x="952" y="24" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="600">YOUR_BUILD_FACTORY_PROJECT_ID</text>
+
+    <rect x="1030" y="8" width="90" height="24" rx="12" fill="#059669" fill-opacity="0.2" stroke="#10b981" stroke-width="1" />
+    <text x="1075" y="24" text-anchor="middle" fill="#10b981" font-size="11" font-weight="600">europe-west1</text>
+  </g>
+
+  <!-- ZONE 1: CLIENT & EDGE PERIMETER (flow.netdev.be) -->
+  <g transform="translate(40, 95)">
+    <rect x="0" y="0" width="320" height="645" rx="14" fill="#0f172a" fill-opacity="0.8" stroke="#334155" stroke-width="1.5" />
+    <rect x="16" y="14" width="130" height="20" rx="4" fill="#38bdf8" fill-opacity="0.15" />
+    <text x="22" y="28" fill="#38bdf8" font-size="10" font-weight="bold" letter-spacing="0.5px">1. EDGE & INGRESS</text>
+    <text x="16" y="52" fill="#f8fafc" font-size="15" font-weight="bold">flow.netdev.be</text>
+    <text x="16" y="68" fill="#94a3b8" font-size="11">Global External Anycast LB</text>
+
+    <!-- Cloud DNS -->
+    <g transform="translate(16, 85)">
+      <rect x="0" y="0" width="288" height="90" rx="10" fill="#111827" stroke="#334155" />
+      <text x="16" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Cloud DNS Zone: netdev.be</text>
+      <text x="16" y="44" fill="#94a3b8" font-size="10">A Record: flow.netdev.be ──► 34.149.x.x</text>
+      <text x="16" y="62" fill="#94a3b8" font-size="10">CAA: issue "pki.goog" (Google Trust Services)</text>
+      <rect x="16" y="70" width="60" height="12" rx="3" fill="#10b981" fill-opacity="0.2" />
+      <text x="46" y="79" text-anchor="middle" fill="#10b981" font-size="8" font-weight="bold">RESOLVED</text>
+    </g>
+
+    <!-- HTTPS Load Balancer -->
+    <g transform="translate(16, 190)">
+      <rect x="0" y="0" width="288" height="110" rx="10" fill="#111827" stroke="#38bdf8" stroke-width="1.5" />
+      <text x="16" y="24" fill="#38bdf8" font-size="12" font-weight="bold">Global HTTPS Load Balancer</text>
+      <text x="16" y="44" fill="#cbd5e1" font-size="10">• Google-Managed SSL: TLS 1.3</text>
+      <text x="16" y="62" fill="#cbd5e1" font-size="10">• Modern SSL Policy (Restricted Ciphers)</text>
+      <text x="16" y="80" fill="#cbd5e1" font-size="10">• Port 80 ──► 443 Automated Redirect</text>
+      <text x="16" y="98" fill="#94a3b8" font-size="9">Target Project: YOUR_GCP_PROJECT_ID</text>
+    </g>
+
+    <!-- Cloud Armor WAF -->
+    <g transform="translate(16, 315)">
+      <rect x="0" y="0" width="288" height="135" rx="10" fill="#111827" stroke="#e11d48" stroke-width="1.5" />
+      <text x="16" y="24" fill="#f43f5e" font-size="12" font-weight="bold">Cloud Armor Edge WAF</text>
+      <text x="16" y="44" fill="#cbd5e1" font-size="10">Policy: aether-edge-security</text>
+      <text x="16" y="64" fill="#cbd5e1" font-size="10">• OWASP Top 10 CRS v3.3 (SQLi, XSS, RCE)</text>
+      <text x="16" y="84" fill="#cbd5e1" font-size="10">• Adaptive Layer-7 DDoS ML Defense</text>
+      <text x="16" y="104" fill="#cbd5e1" font-size="10">• Rate Limiting: 1000 req/60s per Client IP</text>
+      <text x="16" y="122" fill="#10b981" font-size="9" font-weight="bold">● Active Filtering (HTTP 403 / 429)</text>
+    </g>
+
+    <!-- Serverless NEG -->
+    <g transform="translate(16, 465)">
+      <rect x="0" y="0" width="288" height="85" rx="10" fill="#111827" stroke="#334155" />
+      <text x="16" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Serverless NEG</text>
+      <text x="16" y="44" fill="#94a3b8" font-size="10">Regional Network Endpoint Group</text>
+      <text x="16" y="64" fill="#38bdf8" font-size="10">Routes ──► Cloud Run in europe-west1</text>
+    </g>
+  </g>
+
+  <!-- ZONE 2: RUNTIME HOSTING IN YOUR_GCP_PROJECT_ID -->
+  <g transform="translate(390, 95)">
+    <rect x="0" y="0" width="450" height="645" rx="14" fill="#0f172a" fill-opacity="0.8" stroke="#0284c7" stroke-width="1.5" />
+    <rect x="16" y="14" width="200" height="20" rx="4" fill="#0284c7" fill-opacity="0.15" />
+    <text x="22" y="28" fill="#38bdf8" font-size="10" font-weight="bold" letter-spacing="0.5px">2. RUNTIME (YOUR_GCP_PROJECT_ID)</text>
+    <text x="16" y="52" fill="#f8fafc" font-size="15" font-weight="bold">Cloud Run Service: aether-designer</text>
+    <text x="16" y="68" fill="#94a3b8" font-size="11">FastAPI Backend + FossFLOW Canvas Studio (europe-west1)</text>
+
+    <!-- Cloud Run -->
+    <g transform="translate(16, 85)">
+      <rect x="0" y="0" width="418" height="150" rx="10" fill="#111827" stroke="#0284c7" stroke-width="1.2" />
+      <text x="16" y="24" fill="#38bdf8" font-size="13" font-weight="bold">Cloud Run (FastAPI + Uvicorn Async)</text>
+      <text x="16" y="44" fill="#cbd5e1" font-size="10">Direct URL: https://aether-designer-YOUR_PROJECT_NUMBER.europe-west1.run.app</text>
+      <text x="16" y="62" fill="#cbd5e1" font-size="10">Production Domain: https://flow.netdev.be</text>
+      <text x="16" y="80" fill="#94a3b8" font-size="10">• GET / ──► Serves aether_designer.html (Canvas Studio)</text>
+      <text x="16" y="98" fill="#94a3b8" font-size="10">• /api/v1/solutions ──► Solution Blueprints CRUD (JSON)</text>
+      <text x="16" y="116" fill="#94a3b8" font-size="10">• /api/v1/synthesize/* ──► TDD & Terraform IaC Generators</text>
+      <text x="16" y="136" fill="#10b981" font-size="10" font-weight="bold">Sizing: 2 vCPU, 4Gi RAM, Min: 1 (Zero Cold-Start)</text>
+    </g>
+
+    <!-- Cloud Firestore -->
+    <g transform="translate(16, 250)">
+      <rect x="0" y="0" width="418" height="110" rx="10" fill="#111827" stroke="#10b981" stroke-width="1.2" />
+      <text x="16" y="24" fill="#10b981" font-size="13" font-weight="bold">Cloud Firestore (Native Datastore)</text>
+      <text x="16" y="44" fill="#cbd5e1" font-size="10">Location: europe-west1 | Client: ADC Authenticated</text>
+      <text x="16" y="64" fill="#94a3b8" font-size="10">• collection("catalog_solutions") ──► Graph JSON Topologies</text>
+      <text x="16" y="82" fill="#94a3b8" font-size="10">• collection("catalog_components") ──► GCP Building Blocks</text>
+      <text x="16" y="100" fill="#94a3b8" font-size="10">• collection("validation_audits") ──► Multi-Agent Confidence Logs</text>
+    </g>
+
+    <!-- Vertex AI Gemini Pro -->
+    <g transform="translate(16, 375)">
+      <rect x="0" y="0" width="418" height="115" rx="10" fill="#111827" stroke="#fbbf24" stroke-width="1.2" />
+      <text x="16" y="24" fill="#fbbf24" font-size="13" font-weight="bold">Vertex AI Reasoning Core (Gemini Pro)</text>
+      <text x="16" y="44" fill="#cbd5e1" font-size="10">Model: gemini-2.5-pro | Region: europe-west1</text>
+      <text x="16" y="64" fill="#94a3b8" font-size="10">• agent.aether.tdd-synthesizer ──► Autonomous Spec Drafting</text>
+      <text x="16" y="82" fill="#94a3b8" font-size="10">• agent.aether.mcp-validator ──► 6-Layer Correctness Audit (99.4%)</text>
+      <text x="16" y="102" fill="#10b981" font-size="10" font-weight="bold">● Vertex AI Search Grounding & Function Calling Active</text>
+    </g>
+
+    <!-- Cloud KMS CMEK -->
+    <g transform="translate(16, 505)">
+      <rect x="0" y="0" width="418" height="90" rx="10" fill="#111827" stroke="#334155" />
+      <text x="16" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Cloud KMS Hardware HSM (CMEK)</text>
+      <text x="16" y="44" fill="#94a3b8" font-size="10">KeyRing: projects/YOUR_GCP_PROJECT_ID/locations/europe-west1/keyRings/aether-hcls-ring</text>
+      <text x="16" y="64" fill="#94a3b8" font-size="10">CryptoKey: cmek-primary-key (Auto-rotating 90 days)</text>
+    </g>
+  </g>
+
+  <!-- ZONE 3: CENTRAL SOFTWARE FACTORY IN YOUR_BUILD_FACTORY_PROJECT_ID -->
+  <g transform="translate(870, 95)">
+    <rect x="0" y="0" width="290" height="645" rx="14" fill="#0f172a" fill-opacity="0.8" stroke="#d97706" stroke-width="1.5" />
+    <rect x="16" y="14" width="200" height="20" rx="4" fill="#d97706" fill-opacity="0.15" />
+    <text x="22" y="28" fill="#fbbf24" font-size="10" font-weight="bold" letter-spacing="0.5px">3. BUILD FACTORY (Software Factory)</text>
+    <text x="16" y="52" fill="#f8fafc" font-size="15" font-weight="bold">YOUR_BUILD_FACTORY_PROJECT_ID</text>
+    <text x="16" y="68" fill="#94a3b8" font-size="11">SLSA Level 3 CI/CD & Provenance</text>
+
+    <!-- Cloud Build -->
+    <g transform="translate(16, 85)">
+      <rect x="0" y="0" width="258" height="110" rx="10" fill="#111827" stroke="#334155" />
+      <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Cloud Build Pipeline</text>
+      <text x="14" y="44" fill="#cbd5e1" font-size="10">• Stage 1: Trivy Vulnerability Scan</text>
+      <text x="14" y="62" fill="#cbd5e1" font-size="10">• Stage 2: Docker Hermetic Build</text>
+      <text x="14" y="80" fill="#cbd5e1" font-size="10">• Stage 3: Cosign Keyless Signing</text>
+      <text x="14" y="98" fill="#10b981" font-size="9" font-weight="bold">Machine: E2_HIGHCPU_8</text>
+    </g>
+
+    <!-- Golden Artifact Registry -->
+    <g transform="translate(16, 210)">
+      <rect x="0" y="0" width="258" height="115" rx="10" fill="#111827" stroke="#fbbf24" stroke-width="1.2" />
+      <text x="14" y="24" fill="#fbbf24" font-size="12" font-weight="bold">Golden Artifact Registry</text>
+      <text x="14" y="44" fill="#cbd5e1" font-size="10">Repo: software-factory-repo</text>
+      <text x="14" y="62" fill="#94a3b8" font-size="9">europe-west1-docker.pkg.dev/</text>
+      <text x="14" y="76" fill="#94a3b8" font-size="9">YOUR_BUILD_FACTORY_PROJECT_ID/.../aether-designer</text>
+      <text x="14" y="98" fill="#10b981" font-size="9" font-weight="bold">● In-toto SLSA-3 Attested</text>
+    </g>
+
+    <!-- Deploy Hook -->
+    <g transform="translate(16, 340)">
+      <rect x="0" y="0" width="258" height="110" rx="10" fill="#111827" stroke="#334155" />
+      <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">CD Deployment Hook</text>
+      <text x="14" y="44" fill="#cbd5e1" font-size="10">Deploys container image ──►</text>
+      <text x="14" y="62" fill="#38bdf8" font-size="10">Cloud Run in YOUR_GCP_PROJECT_ID</text>
+      <text x="14" y="82" fill="#94a3b8" font-size="10">Auth: Workload Identity</text>
+      <text x="14" y="100" fill="#10b981" font-size="9" font-weight="bold">Zero Human Intervention</text>
+    </g>
+  </g>
+
+  <!-- WIRES -->
+  <path d="M 200 270 L 200 285" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4" fill="none" />
+  <path d="M 200 395 L 200 410" stroke="#e11d48" stroke-width="2" fill="none" />
+  <path d="M 200 545 L 200 560" stroke="#38bdf8" stroke-width="2" fill="none" />
+  <path d="M 344 600 C 370 600, 380 230, 406 230" stroke="#38bdf8" stroke-width="2.5" fill="none" filter="url(#glow-cyan)" />
+  <path d="M 615 320 L 615 345" stroke="#10b981" stroke-width="2" stroke-dasharray="4 4" fill="none" />
+  <path d="M 615 450 L 615 470" stroke="#fbbf24" stroke-width="2" fill="none" />
+  <path d="M 870 480 C 850 480, 840 230, 824 230" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4" fill="none" />
+</svg>
+</body>
+</html>

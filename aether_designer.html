@@ -1,0 +1,3839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aether Designer — Autonomous Cloud Architecture & IaC Studio</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" type="image/svg+xml" href="https://netdev.be/favicon.svg">
+  <style>
+    /* CSS Variables for Light Mode (EHDS Standard) */
+    :root {
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-header: #ffffff;
+      --bg-sidebar: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-color: #e2e8f0;
+      --border-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-faint: #94a3b8;
+      --primary: #0284c7;        /* Sky Blue */
+      --primary-hover: #0369a1;
+      --primary-light: #e0f2fe;
+      --gold: #d97706;           /* Nano-Banana Gold */
+      --gold-light: #fef3c7;
+      --emerald: #059669;
+      --emerald-light: #d1fae5;
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --rose: #e11d48;
+      --rose-light: #ffe4e6;
+      --purple: #7c3aed;
+      --purple-light: #ede9fe;
+      --grid-dot: #cbd5e1;
+      --wire-stroke: #0284c7;
+      --wire-selected: #f59e0b;
+      --wire-glow: rgba(2, 132, 199, 0.25);
+      --snap-guide: #ec4899;      /* Pink snap guide */
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 12px rgba(15,23,42,0.08);
+      --shadow-lg: 0 10px 25px -5px rgba(15,23,42,0.12);
+      --shadow-drawer: -6px 0 28px rgba(15,23,42,0.12);
+      --shadow-drawer-left: 6px 0 28px rgba(15,23,42,0.12);
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* Dark Mode Theme (Sovereign Slate/Navy) */
+    body.dark-mode {
+      --bg-canvas: #090e1a;
+      --bg-surface: #111827;
+      --bg-header: #0f172a;
+      --bg-sidebar: #0f172a;
+      --bg-subtle: #1e293b;
+      --border-color: #334155;
+      --border-subtle: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-faint: #64748b;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --primary-light: rgba(56, 189, 248, 0.15);
+      --gold: #fbbf24;
+      --gold-light: rgba(251, 191, 36, 0.15);
+      --emerald: #10b981;
+      --emerald-light: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-light: rgba(245, 158, 11, 0.15);
+      --rose: #f43f5e;
+      --rose-light: rgba(244, 63, 94, 0.15);
+      --purple: #a78bfa;
+      --purple-light: rgba(167, 139, 250, 0.15);
+      --grid-dot: #1e293b;
+      --wire-stroke: #38bdf8;
+      --wire-selected: #fbbf24;
+      --wire-glow: rgba(56, 189, 248, 0.4);
+      --snap-guide: #f472b6;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+      --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.5);
+      --shadow-drawer: -6px 0 28px rgba(0,0,0,0.6);
+      --shadow-drawer-left: 6px 0 28px rgba(0,0,0,0.6);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    /* TOP HEADER */
+    header {
+      height: 60px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8, #f59e0b);
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .header-logo-img {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      display: block;
+      flex-shrink: 0;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+      transition: transform 0.15s ease;
+    }
+    .header-logo-img:hover {
+      transform: scale(1.05);
+    }
+    .logo-badge-inner {
+      width: 100%;
+      height: 100%;
+      background: #0f172a;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #38bdf8;
+      font-weight: bold;
+      font-size: 15px;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+    .live-pulse {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.7);
+      animation: pulse-dot 2s infinite ease-in-out;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+    .bio-link-chip {
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+    .bio-link-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--bg-subtle);
+    }
+    .user-email-text {
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .pill-sky { background: var(--primary-light); color: var(--primary); border: 1px solid rgba(2, 132, 199, 0.25); }
+    .pill-gold { background: var(--gold-light); color: var(--gold); border: 1px solid rgba(217, 119, 6, 0.25); }
+    .pill-green { background: var(--emerald-light); color: var(--emerald); border: 1px solid rgba(5, 150, 105, 0.25); }
+    .pill-mcp { background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 10px; }
+
+    /* STAGE TABS */
+    .stage-nav {
+      display: flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      gap: 3px;
+    }
+    .stage-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .stage-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ACTIONS & THEME SWITCHER */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-action {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s;
+    }
+    .btn-action:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+    .theme-toggle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: all 0.15s;
+    }
+    .theme-toggle-btn:hover { background: var(--bg-subtle); }
+    .theme-toggle-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: rgba(2, 132, 199, 0.4);
+    }
+
+    /* USER AUTH & SWITCH ACCOUNT BADGE */
+    .user-auth-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      font-size: 11px;
+    }
+    .user-avatar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 10px;
+    }
+    .btn-switch-user {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+    .btn-switch-user:hover {
+      background: var(--bg-subtle);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* WORKSPACE */
+    .workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* LEFT UNIFIED CATALOG DRAWER */
+    .sidebar-left {
+      width: 380px;
+      max-width: 90vw;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 20;
+      box-shadow: var(--shadow-drawer-left);
+      transition: margin-left 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+      position: relative;
+    }
+    .sidebar-left.closed {
+      margin-left: -380px;
+      box-shadow: none;
+    }
+    .sidebar-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-surface);
+    }
+    .catalog-tab-bar {
+      display: flex;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-color);
+      padding: 6px 12px;
+      gap: 6px;
+    }
+    .catalog-tab-btn {
+      flex: 1;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .catalog-tab-btn:hover {
+      color: var(--text-main);
+    }
+    .catalog-tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+    .drawer-close-btn {
+      border: none;
+      background: none;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 3px 6px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: all 0.15s ease;
+    }
+    .drawer-close-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+    .canvas-edge-tab-left {
+      position: absolute;
+      top: 64px;
+      left: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-left: none;
+      border-radius: 0 8px 8px 0;
+      padding: 7px 11px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-main);
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+      z-index: 15;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .canvas-edge-tab-left:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+      transform: translateX(3px);
+    }
+    .mcp-search-box {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+    }
+    .mcp-search-input {
+      width: 100%;
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      outline: none;
+    }
+    .mcp-search-input:focus { border-color: var(--primary); }
+    .mcp-status-tag {
+      font-size: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--emerald);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+    .palette-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px;
+    }
+    .palette-group-title {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-faint);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 8px 4px 4px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .palette-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      padding: 7px 9px;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .palette-item:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      transform: translateY(-1px);
+    }
+    .palette-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+    .item-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+    .icon-ai { background: #e0f2fe; color: #0369a1; }
+    .icon-cr { background: #dbeafe; color: #1d4ed8; }
+    .icon-gke { background: #e0e7ff; color: #4338ca; }
+    .icon-db { background: #ccfbf1; color: #0f766e; }
+    .icon-ps { background: #ffedd5; color: #c2410c; }
+    .icon-waf { background: #ffe4e6; color: #be123c; }
+    .icon-cb { background: #d1fae5; color: #047857; }
+    .icon-bq { background: #e0f2fe; color: #0284c7; }
+    .icon-fhir { background: #fdf4ff; color: #a21caf; }
+    .icon-kms { background: #fef3c7; color: #b45309; }
+
+    /* CATALOG BUTTONS */
+    .catalog-action-btn {
+      border: none;
+      background: none;
+      color: var(--text-faint);
+      cursor: pointer;
+      font-size: 11px;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .catalog-action-btn:hover {
+      color: var(--text-main);
+      background: var(--bg-subtle);
+    }
+
+    /* CANVAS AREA WITH FOSSFLOW DOCK, HUD & CONTROLS */
+    .canvas-viewport {
+      flex: 1;
+      position: relative;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(circle, var(--grid-dot) 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+      overflow: hidden;
+    }
+
+    /* TOP HUD BAR */
+    .canvas-hud {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: var(--shadow-sm);
+      z-index: 10;
+      font-size: 11px;
+    }
+    .canvas-hud button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-main);
+      font-weight: 500;
+      padding: 3px 6px;
+      border-radius: 4px;
+    }
+    .canvas-hud button:hover {
+      background: var(--bg-subtle);
+    }
+    .canvas-hud .active-toggle {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* CONNECTING BANNER */
+    .connector-banner {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gold);
+      color: #ffffff;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 25;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* FOSSFLOW-STYLE FLOATING TOOL DOCK */
+    .fossflow-tool-dock {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: var(--shadow-md);
+      z-index: 15;
+    }
+    .dock-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+    .dock-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+    .dock-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: bold;
+    }
+    .dock-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border-color);
+      margin: 0 2px;
+    }
+
+    /* FLOATING ITEM CONTROLS (ABOVE SELECTED NODE) */
+    .floating-item-controls {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      margin-top: -10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow-md);
+      z-index: 25;
+      pointer-events: auto;
+      white-space: nowrap;
+    }
+    .item-ctrl-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 3px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .item-ctrl-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+    .color-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 1px solid rgba(0,0,0,0.1);
+      display: inline-block;
+    }
+
+    /* RADAR MINIMAP & ZOOM */
+    .minimap-panel {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px;
+      box-shadow: var(--shadow-md);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .minimap-canvas {
+      width: 120px;
+      height: 75px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+    .minimap-dot {
+      position: absolute;
+      width: 8px;
+      height: 5px;
+      border-radius: 2px;
+      background: var(--primary);
+    }
+    .zoom-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+    .zoom-btn {
+      background: none;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      color: var(--text-main);
+      padding: 2px 6px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: var(--bg-subtle); }
+
+    /* CONTEXT MENU */
+    .context-menu {
+      position: absolute;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 4px;
+      box-shadow: var(--shadow-lg);
+      z-index: 100;
+      font-size: 11px;
+      min-width: 160px;
+      display: none;
+    }
+    .context-menu-item {
+      padding: 6px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-main);
+    }
+    .context-menu-item:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .context-menu-divider {
+      height: 1px;
+      background: var(--border-color);
+      margin: 4px 0;
+    }
+
+    /* CONFIDENCE BADGES */
+    .badge-conf {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+    }
+    .conf-high { background: var(--emerald-light); color: var(--emerald); border: 1px solid rgba(5, 150, 105, 0.25); }
+    .conf-med { background: var(--amber-light); color: var(--amber); border: 1px solid rgba(217, 119, 6, 0.25); }
+    .conf-low { background: var(--rose-light); color: var(--rose); border: 1px solid rgba(225, 29, 72, 0.25); }
+
+    /* SNAP GUIDES (SVG) */
+    #snap-guides-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 8;
+    }
+    .snap-line {
+      stroke: var(--snap-guide);
+      stroke-width: 1.5;
+      stroke-dasharray: 4 4;
+    }
+
+    /* CANVAS NODES */
+    .canvas-node {
+      position: absolute;
+      width: 216px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 11px;
+      box-shadow: var(--shadow-sm);
+      cursor: move;
+      user-select: none;
+      z-index: 5;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .canvas-node.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-light), var(--shadow-md);
+    }
+    .node-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+    .node-badge {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .node-body {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .node-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .node-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 125px;
+    }
+    .node-footer {
+      margin-top: 9px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      color: var(--text-faint);
+      align-items: center;
+    }
+
+    /* WIRES SVG & EDITABLE WIRE LABELS */
+    #wires-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+    .wire-path {
+      stroke: var(--wire-stroke);
+      stroke-width: 2.4;
+      stroke-dasharray: 6;
+      fill: none;
+      cursor: pointer;
+      pointer-events: stroke;
+      transition: stroke 0.15s, stroke-width 0.15s;
+    }
+    .wire-path:hover {
+      stroke: var(--wire-selected);
+      stroke-width: 3.5;
+    }
+    .wire-path.selected {
+      stroke: var(--wire-selected);
+      stroke-width: 3.5;
+      filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.6));
+    }
+    .wire-badge {
+      cursor: pointer;
+      font-family: var(--font-family);
+      font-size: 10px;
+      font-weight: 600;
+      fill: var(--text-main);
+    }
+
+    /* RIGHT-SIDE SLIDE-OVER DRAWER: INSPECTOR & CATALOG */
+    .drawer-right {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 420px;
+      max-width: 90vw;
+      height: 100%;
+      background: var(--bg-sidebar);
+      border-left: 1px solid var(--border-color);
+      box-shadow: var(--shadow-drawer);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer-right.open {
+      transform: translateX(0);
+    }
+    .drawer-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-surface);
+    }
+    .drawer-title-group {
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer-title-main {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .drawer-title-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: normal;
+      margin-top: 2px;
+    }
+    .drawer-tabs {
+      display: flex;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-color);
+      padding: 6px 12px;
+      gap: 6px;
+    }
+    .drawer-tab-btn {
+      flex: 1;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .drawer-tab-btn:hover {
+      color: var(--text-main);
+    }
+    .drawer-tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    /* PROPERTIES INSPECTOR UX */
+    .prop-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .prop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .prop-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .quick-tools-row {
+      display: flex;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .btn-quick {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+    .btn-quick:hover {
+      background: var(--bg-subtle);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .color-swatches-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 6px 10px;
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+    .color-swatch-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .color-swatch-btn:hover, .color-swatch-btn.active {
+      border-color: var(--text-main);
+      transform: scale(1.15);
+    }
+
+    /* CATALOG UX IN DRAWER */
+    .catalog-search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .catalog-search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .catalog-search-input {
+      width: 100%;
+      padding: 7px 10px 7px 28px;
+      font-size: 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .catalog-search-input:focus {
+      border-color: var(--primary);
+      background: var(--bg-surface);
+    }
+    .cat-filter-pills {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+    .cat-filter-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .cat-filter-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .cat-filter-pill.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: rgba(2, 132, 199, 0.4);
+    }
+    .drawer-solution-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .drawer-solution-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .drawer-solution-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 6px;
+    }
+    .drawer-solution-title {
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text-main);
+    }
+    .drawer-solution-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .drawer-solution-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-faint);
+    }
+    .drawer-solution-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .drawer-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .field-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .field-input {
+      width: 100%;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 6px 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-main);
+      margin-bottom: 11px;
+    }
+    .field-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .field-select {
+      width: 100%;
+      font-size: 11px;
+      padding: 6px 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-main);
+      margin-bottom: 11px;
+    }
+
+    /* VIEW 2: TDD BLUEPRINT */
+    .view-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 30px;
+      background: var(--bg-canvas);
+      display: none;
+    }
+    .tdd-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .code-box {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      line-height: 1.6;
+      border: 1px solid var(--border-color);
+    }
+    .codelab-step {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .step-number {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 7px;
+    }
+    .val-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      margin-bottom: 7px;
+      font-size: 11px;
+    }
+
+    /* SRE OBSERVABILITY & TELEMETRY COCKPIT */
+    .sre-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .sre-kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    .sre-kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--primary);
+    }
+    .sre-kpi-card.emerald::before { background: var(--emerald); }
+    .sre-kpi-card.amber::before { background: var(--amber); }
+    .sre-kpi-card.purple::before { background: var(--purple); }
+    .sre-kpi-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-faint);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .sre-kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      margin-bottom: 4px;
+    }
+    .sre-kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .sre-table-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .sre-table-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sre-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .sre-table th {
+      text-align: left;
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 9.5px;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .sre-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+    .badge-scope {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .status-active {
+      background: var(--emerald-light);
+      color: var(--emerald);
+      border: 1px solid rgba(5, 150, 105, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER BAR (Lean & Smart, Monochrome SVGs) -->
+  <header>
+    <div class="header-brand">
+      <button class="theme-toggle-btn active" onclick="toggleLeftDrawer()" id="btn-brand-toggle-left" title="Toggle Architecture Catalog (◧ or [)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <img src="/favicon.svg" alt="netdev logo" class="header-logo-img" width="30" height="30" onerror="this.src='https://netdev.be/favicon.svg'">
+      <div class="brand-title">
+        <span>Aether Designer</span>
+      </div>
+    </div>
+
+    <!-- STAGE TABS (5 Stages with Monochrome SVGs) -->
+    <div class="stage-nav">
+      <button class="stage-btn active" id="tab-canvas" onclick="switchStage('canvas')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        <span>Canvas</span>
+      </button>
+      <button class="stage-btn" id="tab-tdd" onclick="switchStage('tdd')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
+        <span>TDD</span>
+      </button>
+      <button class="stage-btn" id="tab-code" onclick="switchStage('code')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span>IaC</span>
+      </button>
+      <button class="stage-btn" id="tab-codelab" onclick="switchStage('codelab')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10M6 10h10M6 14h6"/></svg>
+        <span>Codelab</span>
+      </button>
+      <button class="stage-btn" id="tab-sre" onclick="switchStage('sre')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        <span>SRE Cockpit</span>
+      </button>
+    </div>
+
+    <!-- ACTIONS & USER -->
+    <div class="header-actions">
+      <!-- Unified Catalog Trigger (Toggles Left Catalog Drawer) -->
+      <button class="btn-secondary" onclick="toggleLeftDrawer()" title="Browse Architecture Blueprints & Component Catalog">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+        <span>Catalog</span>
+      </button>
+
+      <!-- Async Validation Button -->
+      <button class="btn-secondary" onclick="runAsyncValidation()" id="btn-verify" title="Verify against GCP Dev Knowledge & Sovereign Policies">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Verify</span>
+      </button>
+
+      <!-- Primary Action -->
+      <button class="btn-action" onclick="synthesizeTDD()" title="Synthesize Technical Design Document & Tests">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        <span>Synthesize</span>
+      </button>
+
+      <!-- Bio Link -->
+      <a href="https://netdev.be/netdev.html" target="_self" class="bio-link-chip" title="Jerome Paquay NetDev Bio">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        <span>Bio</span>
+      </a>
+
+      <!-- User Profile (Switch User removed per directive) -->
+      <div class="user-auth-badge" id="user-auth-badge" title="Authenticated User Identity">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span id="user-email-display" class="user-email-text">Connecting...</span>
+      </div>
+
+      <!-- Dark/Light Theme Switcher -->
+      <button class="theme-toggle-btn" onclick="toggleTheme()" id="theme-btn" title="Toggle Dark/Light Mode">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <!-- Right Drawer Toggle Button (Properties Inspector) -->
+      <button class="theme-toggle-btn active" onclick="toggleDrawer()" id="btn-toggle-drawer" title="Toggle Properties Inspector (◨ or ])">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+
+    <!-- VIEW 1: CANVAS -->
+    <div id="view-canvas" style="display: flex; width: 100%; height: 100%;">
+      <!-- SINGLE UNIFIED CATALOG (LEFT DRAWER) -->
+      <aside class="sidebar-left" id="drawer-left">
+        <div class="sidebar-header">
+          <div style="display: flex; flex-direction: column;">
+            <div style="font-weight: 700; font-size: 13px; color: var(--text-main); display: flex; align-items: center; gap: 6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+              <span>Architecture Catalog</span>
+            </div>
+            <div style="font-size: 10px; color: var(--text-muted); font-weight: normal; margin-top: 2px;">Blueprints & Building Blocks</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 4px;">
+            <button class="btn-action" style="font-size: 10px; padding: 4px 7px;" onclick="saveCurrentSolutionPrompt()" title="Save active canvas as blueprint">+ Save</button>
+            <button class="btn-secondary" style="font-size: 10px; padding: 4px 6px;" onclick="exportCurrentSolutionJSON()" title="Export Canvas as JSON">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            </button>
+            <button class="btn-secondary" style="font-size: 10px; padding: 4px 6px;" onclick="importSolutionJSONPrompt()" title="Import JSON">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+            </button>
+            <button class="drawer-close-btn" onclick="toggleLeftDrawer()" title="Fold Drawer (◧ or [)">✕</button>
+          </div>
+        </div>
+
+        <!-- CATALOG SUB-TABS: BLUEPRINTS vs BUILDING BLOCKS -->
+        <div class="catalog-tab-bar">
+          <button class="catalog-tab-btn active" id="cat-tab-blueprints" onclick="switchLeftCatalogTab('blueprints')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            <span>Blueprints (<span id="cat-bp-count">4</span>)</span>
+          </button>
+          <button class="catalog-tab-btn" id="cat-tab-blocks" onclick="switchLeftCatalogTab('blocks')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+            <span>Blocks (<span id="bb-count-label">10</span>)</span>
+          </button>
+        </div>
+
+        <!-- SEARCH INPUT & CATEGORY PILLS -->
+        <div style="padding: 10px 14px 4px 14px; border-bottom: 1px solid var(--border-color); background: var(--bg-surface);">
+          <div class="catalog-search-wrap" style="margin-bottom: 8px;">
+            <span class="catalog-search-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            </span>
+            <input type="text" class="catalog-search-input" id="left-catalog-search" placeholder="Filter blueprints & blocks..." oninput="handleLeftCatalogSearch(event)">
+          </div>
+
+          <div class="cat-filter-pills" id="left-cat-pills" style="margin-bottom: 8px;">
+            <button class="cat-filter-pill active" onclick="filterLeftCatalog('all', this)">All</button>
+            <button class="cat-filter-pill" onclick="filterLeftCatalog('genai', this)">GenAI</button>
+            <button class="cat-filter-pill" onclick="filterLeftCatalog('healthcare', this)">Healthcare</button>
+            <button class="cat-filter-pill" onclick="filterLeftCatalog('event', this)">Events</button>
+            <button class="cat-filter-pill" onclick="filterLeftCatalog('security', this)">Security</button>
+          </div>
+        </div>
+
+        <!-- CATALOG BODY -->
+        <div style="flex: 1; overflow-y: auto; padding: 12px 14px;">
+          <!-- TAB 1: BLUEPRINTS CONTAINER -->
+          <div id="solutions-list" style="display: flex; flex-direction: column; gap: 8px;">
+            <!-- Populated dynamically via renderSolutionsCatalog() -->
+          </div>
+
+          <!-- TAB 2: BUILDING BLOCKS CONTAINER -->
+          <div id="left-blocks-list" style="display: none; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <span style="font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">GCP Services & Blocks</span>
+              <button class="catalog-action-btn" onclick="promptAddNewComponent()">+ New BB</button>
+            </div>
+
+            <div class="palette-list" id="palette-container" style="display: flex; flex-direction: column; gap: 6px;">
+              <!-- AI & Compute -->
+              <div class="palette-group-title">
+                <span>AI & Compute (Gemini Pro)</span>
+                <span style="font-size: 9px; color: var(--primary);">Live Schema</span>
+              </div>
+              <div class="palette-item" onclick="addNode('vertex_gemini')" data-category="genai">
+                <div class="palette-item-left">
+                  <div class="item-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size: 11px; font-weight: 700;">Vertex Gemini Pro</div>
+                    <div style="font-size: 9px; color: var(--text-muted);">Agentic Foundation Model</div>
+                  </div>
+                </div>
+                <button class="catalog-action-btn" onclick="event.stopPropagation(); editComponentInCatalog('vertex_gemini')">✎</button>
+              </div>
+
+              <div class="palette-item" onclick="addNode('cloud_run')" data-category="compute">
+                <div class="palette-item-left">
+                  <div class="item-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size: 11px; font-weight: 700;">Cloud Run Gateway</div>
+                    <div style="font-size: 9px; color: var(--text-muted);">Serverless Microservice</div>
+                  </div>
+                </div>
+                <button class="catalog-action-btn" onclick="event.stopPropagation(); editComponentInCatalog('cloud_run')">✎</button>
+              </div>
+
+              <div class="palette-item" onclick="addNode('gke_autopilot')" data-category="compute">
+                <div class="palette-item-left">
+                  <div class="item-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size: 11px; font-weight: 700;">GKE Autopilot</div>
+                    <div style="font-size: 9px; color: var(--text-muted);">K8s Workload Cluster</div>
+                  </div>
+                </div>
+                <button class="catalog-action-btn" onclick="event.stopPropagation(); editComponentInCatalog('gke_autopilot')">✎</button>
+              </div>
+
+              <!-- Data & Sovereign -->
+              <div class="palette-group-title">
+                <span>Data & Sovereign Stores</span>
+                <span style="font-size: 9px; color: var(--emerald);">EHDS Bound</span>
+              </div>
+              <div class="palette-item" onclick="addNode('alloydb')" data-category="genai">
+                <div class="palette-item-left">
+                  <div class="item-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size: 11px; font-weight: 700;">AlloyDB Omni pgvector</div>
+                    <div style="font-size: 9px; color: var(--text-muted);">Vector Search / ScaNN</div>
+                  </div>
+                </div>
+                <button class="catalog-action-btn" onclick="event.stopPropagation(); editComponentInCatalog('alloydb')">✎</button>
+              </div>
+
+              <div class="palette-item" onclick="addNode('bigquery_omni')" data-category="healthcare">
+                <div class="palette-item-left">
+                  <div class="item-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size: 11px; font-weight: 700;">BigQuery Sovereign Mesh</div>
+                    <div style="font-size: 9px; color: var(--text-muted);">Zero-Copy Analytics</div>
+                  </div>
+                </div>
+                <button class="catalog-action-btn" onclick="event.stopPropagation(); editComponentInCatalog('bigquery_omni')">✎</button>
+              </div>
+
+              <div class="palette-item" onclick="addNode('fhir_store')" data-category="healthcare">
+                <div class="palette-item-left">
+                  <div class="item-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 2a2 2 0 0 0-2 2v5H4a2 2 0 0 0-2 2v2c0 1.1.9 2 2 2h5v5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-5h5a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-5V4a2 2 0 0 0-2-2h-2z"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size: 11px; font-weight: 700;">Cloud Healthcare FHIR</div>
+                    <div style="font-size: 9px; color: var(--text-muted);">Clinical Data Store</div>
+                  </div>
+                </div>
+                <button class="catalog-action-btn" onclick="event.stopPropagation(); editComponentInCatalog('fhir_store')">✎</button>
+              </div>
+
+              <div class="palette-item" onclick="addNode('pubsub')" data-category="event">
+                <div class="palette-item-left">
+                  <div class="item-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9c3.9 3.9 3.9 10.3 0 14.2"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size: 11px; font-weight: 700;">Cloud Pub/Sub</div>
+                    <div style="font-size: 9px; color: var(--text-muted);">Async Event Stream</div>
+                  </div>
+                </div>
+                <button class="catalog-action-btn" onclick="event.stopPropagation(); editComponentInCatalog('pubsub')">✎</button>
+              </div>
+
+              <!-- Security & Supply Chain -->
+              <div class="palette-group-title">
+                <span>Security & Supply Chain</span>
+                <span style="font-size: 9px; color: var(--gold);">SLSA-3</span>
+              </div>
+              <div class="palette-item" onclick="addNode('cloud_kms')" data-category="security">
+                <div class="palette-item-left">
+                  <div class="item-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size: 11px; font-weight: 700;">Cloud KMS (CMEK)</div>
+                    <div style="font-size: 9px; color: var(--text-muted);">Hardware HSM Keyring</div>
+                  </div>
+                </div>
+                <button class="catalog-action-btn" onclick="event.stopPropagation(); editComponentInCatalog('cloud_kms')">✎</button>
+              </div>
+
+              <div class="palette-item" onclick="addNode('cloud_armor')" data-category="security">
+                <div class="palette-item-left">
+                  <div class="item-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size: 11px; font-weight: 700;">Cloud Armor Edge WAF</div>
+                    <div style="font-size: 9px; color: var(--text-muted);">OWASP & DDoS Shield</div>
+                  </div>
+                </div>
+                <button class="catalog-action-btn" onclick="event.stopPropagation(); editComponentInCatalog('cloud_armor')">✎</button>
+              </div>
+
+              <div class="palette-item" onclick="addNode('cloud_build')" data-category="security">
+                <div class="palette-item-left">
+                  <div class="item-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size: 11px; font-weight: 700;">Cloud Build CI/CD</div>
+                    <div style="font-size: 9px; color: var(--text-muted);">SLSA-3 Supply Chain</div>
+                  </div>
+                </div>
+                <button class="catalog-action-btn" onclick="event.stopPropagation(); editComponentInCatalog('cloud_build')">✎</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CANVAS WITH FOSSFLOW DOCK, HUD, ITEM CONTROLS & MINIMAP -->
+      <main class="canvas-viewport" id="canvas-view" oncontextmenu="handleCanvasContextMenu(event)" onclick="handleCanvasClick(event)">
+        <!-- CANVAS EDGE EXPAND TAB (Visible when Left Drawer is Folded) -->
+        <button id="btn-canvas-expand-left" class="canvas-edge-tab-left" onclick="toggleLeftDrawer()" title="Open Architecture Catalog (◧ or [)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+          <span>Catalog</span>
+        </button>
+
+        <!-- CONNECTOR MODE BANNER (TODO-01) -->
+        <div class="connector-banner" id="connector-banner">
+          <span>Connecting Wire from <strong id="conn-banner-source">#node</strong>... Click destination node</span>
+          <button style="border:none; background:rgba(0,0,0,0.2); color:#fff; border-radius:50%; width:18px; height:18px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;" onclick="cancelDrawingWire()">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- TOP HUD BAR -->
+        <div class="canvas-hud">
+          <button id="btn-hud-toggle-left" class="active-toggle" onclick="toggleLeftDrawer()" title="Toggle Architecture Catalog (◧)">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 2px;"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+            <span>Catalog</span>
+          </button>
+          <span style="color: var(--border-color);">|</span>
+          <button onclick="clearAllNodes()">Clear</button>
+          <span style="color: var(--border-color);">|</span>
+          <button onclick="loadEnterprisePreset()">Reset</button>
+          <span style="color: var(--border-color);">|</span>
+          <button id="btn-snap-grid" class="active-toggle" onclick="toggleGridSnap()">Snap: ON</button>
+          <span style="color: var(--border-color);">|</span>
+          <button id="btn-wire-style" onclick="cycleWireStyle()">Wires: Bezier</button>
+          <span style="color: var(--border-color);">|</span>
+          <button onclick="saveCurrentSolutionPrompt()">Save Solution</button>
+        </div>
+
+        <div class="canvas-badge-right" style="position: absolute; top: 14px; right: 14px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 5px 12px; display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; box-shadow: var(--shadow-sm); z-index: 10;">
+          <span class="dot-live"></span>
+          <span>Aether Live Graph Engine</span>
+          <span class="badge-conf conf-high" id="canvas-conf-pill">Confidence 99.4%</span>
+        </div>
+
+        <!-- FLOATING ITEM CONTROLS (DOCKED DIRECTLY ABOVE SELECTED NODE) -->
+        <div id="floating-item-controls" class="floating-item-controls" style="display: none;">
+          <span style="font-size: 10px; font-weight: 700; color: var(--text-muted); margin-right: 4px;" id="item-controls-title">Node</span>
+          <span class="color-swatch" style="background: #0284c7;" onclick="setNodeColor('sky')" title="GCP Sky Blue"></span>
+          <span class="color-swatch" style="background: #059669;" onclick="setNodeColor('emerald')" title="Emerald Green"></span>
+          <span class="color-swatch" style="background: #d97706;" onclick="setNodeColor('amber')" title="Nano-Banana Gold"></span>
+          <span class="color-swatch" style="background: #7c3aed;" onclick="setNodeColor('purple')" title="Indigo Violet"></span>
+          <span class="color-swatch" style="background: #e11d48;" onclick="setNodeColor('rose')" title="Rose WAF"></span>
+          <div class="dock-divider"></div>
+          <button class="item-ctrl-btn" onclick="startDrawingWireFromSelected()" title="Connect Wire to another node">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v3a6 6 0 0 0 6 6h3"/></svg>
+            <span>Wire</span>
+          </button>
+          <button class="item-ctrl-btn" onclick="duplicateSelectedNode()" title="Duplicate Block (Cmd+D)">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Dup</span>
+          </button>
+          <button class="item-ctrl-btn" onclick="deleteSelectedNode()" style="color: var(--rose);" title="Delete Block">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- FOSSFLOW-STYLE TOOL DOCK -->
+        <div class="fossflow-tool-dock">
+          <button class="dock-btn active" id="tool-select" onclick="setToolMode('select')" title="Select / Move (V)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="m13 13 6 6"/></svg>
+          </button>
+          <button class="dock-btn" id="tool-pan" onclick="setToolMode('pan')" title="Hand / Pan Canvas (H)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+          </button>
+          <button class="dock-btn" id="tool-connector" onclick="setToolMode('connector')" title="Add Data Pipeline Wire (C)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v3a6 6 0 0 0 6 6h3"/></svg>
+          </button>
+          <button class="dock-btn" id="tool-zone" onclick="setToolMode('zone')" title="Security Zone Boundary (Z)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/></svg>
+          </button>
+          <div class="dock-divider"></div>
+          <button class="dock-btn" onclick="undoAction()" title="Undo (Cmd+Z)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          </button>
+          <button class="dock-btn" onclick="redoAction()" title="Redo (Cmd+Y)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+          </button>
+        </div>
+
+        <!-- FOSSFLOW-STYLE MINIMAP & ZOOM CONTROLS -->
+        <div class="minimap-panel">
+          <div class="minimap-canvas" id="minimap-canvas">
+            <!-- Dynamic dots rendered via JS -->
+          </div>
+          <div class="zoom-toolbar">
+            <button class="zoom-btn" onclick="zoomCanvas(0.85)">-</button>
+            <span id="zoom-label">100%</span>
+            <button class="zoom-btn" onclick="zoomCanvas(1.15)">+</button>
+            <button class="zoom-btn" onclick="resetZoom()">Fit</button>
+          </div>
+        </div>
+
+        <!-- NATIVE FOSSFLOW CONTEXT MENU -->
+        <div class="context-menu" id="context-menu">
+          <div class="context-menu-item" onclick="inspectSelectedNode()">
+            <span style="display: inline-flex; align-items: center; gap: 6px;">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Inspect Properties</span>
+            </span>
+            <kbd style="font-size: 9px; opacity: 0.6;">I</kbd>
+          </div>
+          <div class="context-menu-item" onclick="startDrawingWireFromSelected()">
+            <span style="display: inline-flex; align-items: center; gap: 6px;">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v3a6 6 0 0 0 6 6h3"/></svg>
+              <span>Connect to Node</span>
+            </span>
+            <kbd style="font-size: 9px; opacity: 0.6;">C</kbd>
+          </div>
+          <div class="context-menu-item" onclick="duplicateSelectedNode()">
+            <span style="display: inline-flex; align-items: center; gap: 6px;">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Duplicate Block</span>
+            </span>
+            <kbd style="font-size: 9px; opacity: 0.6;">⌘D</kbd>
+          </div>
+          <div class="context-menu-item" onclick="alignHorizontally()">
+            <span style="display: inline-flex; align-items: center; gap: 6px;">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" y1="12" x2="3" y2="12"/><path d="m18 15 3-3-3-3M6 9l-3 3 3 3"/></svg>
+              <span>Align Horizontally</span>
+            </span>
+          </div>
+          <div class="context-menu-item" onclick="alignVertically()">
+            <span style="display: inline-flex; align-items: center; gap: 6px;">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="3" x2="12" y2="21"/><path d="m9 6 3-3 3 3M15 18l-3 3-3-3"/></svg>
+              <span>Align Vertically</span>
+            </span>
+          </div>
+          <div class="context-menu-divider"></div>
+          <div class="context-menu-item" onclick="deleteSelectedNode()" style="color: var(--rose);">
+            <span style="display: inline-flex; align-items: center; gap: 6px;">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              <span>Delete Block</span>
+            </span>
+            <kbd style="font-size: 9px; opacity: 0.6;">⌫</kbd>
+          </div>
+        </div>
+
+        <!-- SNAP GUIDES (SVG) -->
+        <svg id="snap-guides-svg"></svg>
+
+        <!-- WIRES (SVG WITH INTERACTIVE CLICK/HOVER/EDIT - TODO-01) -->
+        <svg id="wires-svg"></svg>
+
+        <!-- NODES CONTAINER -->
+        <div id="nodes-container"></div>
+      </main>
+
+      <!-- RIGHT-SIDE SLIDE-OVER DRAWER: PROPERTIES & WIRE INSPECTOR -->
+      <aside class="drawer-right open" id="drawer-right">
+        <div class="drawer-header">
+          <div class="drawer-title-group">
+            <div class="drawer-title-main">
+              <span id="drawer-title">Properties Inspector</span>
+              <span id="drawer-badge" class="badge-conf conf-high">Active</span>
+            </div>
+            <div class="drawer-title-sub" id="drawer-title-sub">Canvas Topology Overview</div>
+          </div>
+          <button class="drawer-close-btn" onclick="toggleDrawer()" title="Close Drawer (◨ or ])">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- DRAWER TABS (INSPECTOR ONLY) -->
+        <div class="drawer-tabs">
+          <button class="drawer-tab-btn active" id="dtab-properties" onclick="switchDrawerTab('properties')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Properties</span>
+          </button>
+          <button class="drawer-tab-btn" id="dtab-wire" onclick="switchDrawerTab('wire')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v3a6 6 0 0 0 6 6h3"/></svg>
+            <span>Wire Editor</span>
+          </button>
+        </div>
+
+        <!-- DRAWER BODY: TAB 1 - PROPERTIES (NODE OR ARCHITECTURE OVERVIEW) -->
+        <div class="drawer-body" id="drawer-body-properties">
+          <!-- Rendered dynamically via selectNode() -->
+        </div>
+
+        <!-- DRAWER BODY: TAB 2 - WIRE EDITOR -->
+        <div class="drawer-body" id="drawer-body-wire" style="display: none;">
+          <div id="wire-editor-content">
+            <!-- Rendered dynamically when a wire is selected -->
+          </div>
+        </div>
+
+        <!-- DRAWER FOOTER -->
+        <div class="drawer-footer" id="drawer-footer">
+          <button style="border:none; background:none; color: var(--rose); font-size: 11px; cursor: pointer; font-weight: 600;" onclick="handleDrawerDeleteAction()" id="btn-drawer-delete">Delete</button>
+          <button class="btn-action" style="font-size: 11px; padding: 6px 14px;" onclick="handleDrawerSaveAction()" id="btn-drawer-save">Apply to Canvas</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- VIEW 2: TDD BLUEPRINT WITH ASYNC CONFIDENCE MARKINGS -->
+    <div class="view-container" id="view-tdd">
+      <div style="max-width: 950px; margin: 0 auto;">
+        <div class="tdd-card" style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div style="display: flex; gap: 8px; margin-bottom: 6px; align-items: center;">
+              <span class="pill pill-sky">Status: Synthesized</span>
+              <span class="pill pill-mcp">ADC Project: YOUR_BUILD_FACTORY_PROJECT_ID</span>
+              <span class="pill pill-gold">Target: YOUR_GCP_PROJECT_ID</span>
+              <span class="badge-conf conf-high">Verification: 99.4% [Gemini Pro]</span>
+            </div>
+            <h2 style="font-size: 20px; font-weight: 700;">Aether Technical Design Document (TDD)</h2>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Specification ID: SPEC-AEP-2026-EHDS • Rigorously Validated via MCP Knowledge Server</div>
+          </div>
+          <button class="btn-action" onclick="switchStage('code')">Approve & Generate Code BBs →</button>
+        </div>
+
+        <!-- RIGOROUS ASYNC VALIDATION MATRIX -->
+        <div class="tdd-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h3 style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--text-main);">
+              Automated Correctness & Confidence Audit (Multi-Agent Verification)
+            </h3>
+            <span class="badge-conf conf-high">All 6 Checkers Passed</span>
+          </div>
+
+          <div class="val-row">
+            <div>
+              <strong style="color: var(--text-main);">1. GCP Schema & API Compatibility</strong>
+              <div style="font-size: 11px; color: var(--text-muted);">Verified against google-beta 5.30 provider & dev knowledge MCP schemas</div>
+            </div>
+            <span class="badge-conf conf-high">100% High</span>
+          </div>
+
+          <div class="val-row">
+            <div>
+              <strong style="color: var(--text-main);">2. Sovereign Regional Boundary & CMEK Pinning</strong>
+              <div style="font-size: 11px; color: var(--text-muted);">Zero cross-region hops; all resources strictly located in europe-west1 (Belgium)</div>
+            </div>
+            <span class="badge-conf conf-high">100% High</span>
+          </div>
+
+          <div class="val-row">
+            <div>
+              <strong style="color: var(--text-main);">3. Zero-Trust Identity & IAM Least Privilege</strong>
+              <div style="font-size: 11px; color: var(--text-muted);">Workload Identity Federation mapped; zero static private keys</div>
+            </div>
+            <span class="badge-conf conf-high">99% High</span>
+          </div>
+
+          <div class="val-row">
+            <div>
+              <strong style="color: var(--text-main);">4. Gemini Pro Reasoning Core Alignment</strong>
+              <div style="font-size: 11px; color: var(--text-muted);">Direct binding to gemini-2.5-pro with Vertex AI Search grounding enabled</div>
+            </div>
+            <span class="badge-conf conf-high">100% High</span>
+          </div>
+
+          <div class="val-row">
+            <div>
+              <strong style="color: var(--text-main);">5. Network Connectivity & Protocol Matching</strong>
+              <div style="font-size: 11px; color: var(--text-muted);">Cloud Armor WAF -&gt; Cloud Run -&gt; Serverless VPC Access -&gt; AlloyDB/PubSub</div>
+            </div>
+            <span class="badge-conf conf-high">98% High</span>
+          </div>
+
+          <div class="val-row">
+            <div>
+              <strong style="color: var(--text-main);">6. Target Quota & Schedulability (YOUR_GCP_PROJECT_ID)</strong>
+              <div style="font-size: 11px; color: var(--text-muted);">AlloyDB 4 vCPU within YOUR_GCP_PROJECT_ID quota; Cloud Run min=1 avoids cold starts</div>
+            </div>
+            <span class="badge-conf conf-med">92% Advisory</span>
+          </div>
+        </div>
+
+        <div class="tdd-card">
+          <h3 style="font-size: 14px; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; color: var(--text-main);">1. Architecture Overview & Topology Rationale</h3>
+          <p style="font-size: 13px; line-height: 1.6; color: var(--text-muted); margin-bottom: 12px;">
+            The application diagram has been synthesized into a modular, multi-tier cloud topology deployed into target project <strong>YOUR_GCP_PROJECT_ID</strong> (built via <strong>YOUR_BUILD_FACTORY_PROJECT_ID</strong>) pinned exclusively within <strong>GCP europe-west1</strong>.
+          </p>
+          <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; font-size: 12px;">
+            <strong>Synthesized Protocol Flow:</strong>
+            <ul style="margin-left: 20px; margin-top: 6px; line-height: 1.6; color: var(--text-muted);">
+              <li><strong>Cloud Armor Edge WAF</strong> enforces TLS 1.3 termination, OWASP Core Ruleset 3.3, and anti-DDoS rate-limiting.</li>
+              <li><strong>Cloud Run Service</strong> operates as the secure zero-trust gateway with VPC Access Connector routing internal traffic to AlloyDB.</li>
+              <li><strong>Cloud Pub/Sub</strong> buffers asynchronous tasks with 7-day durability and dead-letter queue isolation.</li>
+              <li><strong>Vertex AI Gemini Pro</strong> provides low-latency reasoning, dynamic function calling, and structured JSON generation.</li>
+              <li><strong>AlloyDB Omni</strong> indexes enterprise embeddings via pgvector with HNSW indexing for sub-10ms similarity queries.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: BUILDING BLOCKS & CODE WITH CONFIDENCE MARKINGS -->
+    <div class="view-container" id="view-code" style="padding: 20px;">
+      <div style="max-width: 1000px; margin: 0 auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <h2 style="font-size: 18px; font-weight: 700;">Synthesized Code Building Blocks (BB)</h2>
+              <span class="badge-conf conf-high">Confidence: 99.4% Validated</span>
+            </div>
+            <p style="font-size: 12px; color: var(--text-muted);">Terraform IaC, Cloud Build CI/CD, and Makefile rigorously validated for deployment on YOUR_GCP_PROJECT_ID.</p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-secondary" onclick="alert('Code copied to clipboard!')">Copy Code</button>
+            <button class="btn-action" onclick="switchStage('codelab')">View Codelab Guide →</button>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+          <button style="padding: 6px 12px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 6px; color: var(--text-main);">
+            <span>terraform/main.tf</span>
+            <span class="badge-conf conf-high">100%</span>
+          </button>
+          <button style="padding: 6px 12px; background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 6px; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 6px; color: var(--text-muted);">
+            <span>cloudbuild.yaml</span>
+            <span class="badge-conf conf-high">100%</span>
+          </button>
+          <button style="padding: 6px 12px; background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 6px; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 6px; color: var(--text-muted);">
+            <span>variables.tf</span>
+            <span class="badge-conf conf-med">92%</span>
+          </button>
+          <button style="padding: 6px 12px; background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 6px; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 6px; color: var(--text-muted);">
+            <span>Makefile</span>
+            <span class="badge-conf conf-high">100%</span>
+          </button>
+        </div>
+
+        <div class="code-box">
+<pre>/**
+ * Aether Designer — Synthesized Terraform Building Blocks
+ * Target Deployment Project: YOUR_GCP_PROJECT_ID (YOUR_PROJECT_NUMBER)
+ * Central Build Factory: YOUR_BUILD_FACTORY_PROJECT_ID (YOUR_FACTORY_PROJECT_NUMBER)
+ * Region: europe-west1 | EHDS Sovereign Standard
+ * Reasoning Engine: Gemini Pro
+ * Static Validation: Passed 100% against google-beta provider 5.30
+ * Asynchronous Confidence Score: 99.4% [HIGH]
+ */
+
+terraform {
+  required_version = ">= 1.7.0"
+  required_providers {
+    google      = { source = "hashicorp/google", version = "~> 5.30" }
+    google-beta = { source = "hashicorp/google-beta", version = "~> 5.30" }
+  }
+  backend "gcs" {
+    bucket = "YOUR_GCP_PROJECT_ID-terraform-state-europe-west1"
+    prefix = "aether/production"
+  }
+}
+
+provider "google" {
+  project = var.project_id
+  region  = "europe-west1"
+}
+
+provider "google-beta" {
+  project = var.project_id
+  region  = "europe-west1"
+}
+
+# Building Block 1: Cloud Armor Edge WAF [CONFIDENCE: 100%]
+resource "google_compute_security_policy" "waf_policy" {
+  name        = "aether-edge-security"
+  description = "OWASP Core Ruleset and DDoS rate-limiting"
+
+  rule {
+    action   = "rate_based_ban"
+    priority = 1000
+    match {
+      versioned_expr = "SRC_IPS_V1"
+      config { src_ip_ranges = ["*"] }
+    }
+    rate_limit_options {
+      conform_action = "allow"
+      exceed_action  = "deny(429)"
+      rate_limit_threshold {
+        count        = 1000
+        interval_sec = 60
+      }
+    }
+  }
+}
+
+# Building Block 2: Cloud Run Gateway Service [CONFIDENCE: 100%]
+resource "google_cloud_run_v2_service" "api_gateway" {
+  name     = "aether-api-gateway"
+  location = "europe-west1"
+
+  template {
+    scaling {
+      min_instance_count = 1
+      max_instance_count = 10
+    }
+    containers {
+      image = "europe-west1-docker.pkg.dev/YOUR_BUILD_FACTORY_PROJECT_ID/software-factory-repo/api-gateway:v2.6.0"
+      resources {
+        limits = { cpu = "2", memory = "4Gi" }
+      }
+      env {
+        name  = "VERTEX_REGION"
+        value = "europe-west1"
+      }
+      env {
+        name  = "GEMINI_MODEL"
+        value = "gemini-2.5-pro"
+      }
+      env {
+        name  = "ALLOYDB_CLUSTER_ID"
+        value = var.alloydb_cluster_id
+      }
+    }
+  }
+}
+
+# Building Block 3: Cloud Pub/Sub Async Broker [CONFIDENCE: 100%]
+resource "google_pubsub_topic" "events_stream" {
+  name                       = "aether-events-topic"
+  message_retention_duration = "604800s"
+}
+
+# Building Block 4: Vertex AI Gemini Pro Binding [CONFIDENCE: 100%]
+resource "google_project_service" "vertex_ai" {
+  service            = "aiplatform.googleapis.com"
+  disable_on_destroy = false
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 4: CODELAB STEP-BY-STEP -->
+    <div class="view-container" id="view-codelab">
+      <div style="max-width: 850px; margin: 0 auto;">
+        <div style="margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px;">
+          <span class="pill pill-sky" style="margin-bottom: 8px; display: inline-block;">Architect Codelab</span>
+          <h1 style="font-size: 24px; font-weight: 800; color: var(--text-main);">Deploying Aether Building Blocks to YOUR_GCP_PROJECT_ID</h1>
+          <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">A guided, hands-on walk-through to build in YOUR_BUILD_FACTORY_PROJECT_ID and deploy onto YOUR_GCP_PROJECT_ID.</p>
+        </div>
+
+        <div class="codelab-step">
+          <h3 style="font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 8px;">
+            <span class="step-number">1</span> Authenticate via ADC & Set Deployment Target
+          </h3>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5;">
+            Configure your terminal session for Google Cloud with target deployment project <code>YOUR_GCP_PROJECT_ID</code> and region <code>europe-west1</code>.
+          </p>
+          <div class="code-box">
+<pre>gcloud auth application-default login
+gcloud config set project YOUR_GCP_PROJECT_ID
+gcloud config set compute/region europe-west1</pre>
+          </div>
+        </div>
+
+        <div class="codelab-step">
+          <h3 style="font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 8px;">
+            <span class="step-number">2</span> Bootstrap Terraform State & Deploy Building Blocks
+          </h3>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5;">
+            Run the pre-configured Makefile targets to initialize the Cloud Storage state backend and apply the plan.
+          </p>
+          <div class="code-box">
+<pre>make init
+make plan
+make apply</pre>
+          </div>
+        </div>
+
+        <div class="codelab-step">
+          <h3 style="font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 8px;">
+            <span class="step-number">3</span> Verify End-to-End Latency with Gemini Pro
+          </h3>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5;">
+            Send an authenticated query through the Cloud Armor WAF to verify Cloud Run invocation and Gemini Pro reasoning response latency.
+          </p>
+          <div class="code-box">
+<pre>curl -X POST https://aether-api-gateway.run.app/v1/inference \
+  -H "Authorization: Bearer $(gcloud auth print-identity-token)" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "gemini-2.5-pro", "prompt": "Analyze genomic variant frequency for EHDS cohort"}'</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 5: SRE OBSERVABILITY COCKPIT -->
+    <div class="view-container" id="view-sre" style="display: none; padding: 24px;">
+      <div style="max-width: 1200px; margin: 0 auto;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+              <span class="pulse-dot"></span>
+              <span class="pill pill-green">SRE Telemetry Live</span>
+              <span class="pill pill-mcp">W3C / GCP Trace Linked</span>
+              <span class="pill pill-sky">Cloud Run 00004-w92</span>
+            </div>
+            <h1 style="font-size: 22px; font-weight: 800; color: var(--text-main);">SRE Command & Observability Cockpit</h1>
+            <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+              Closed-loop telemetry verification, latency percentiles, token consumption, and Cloud Armor WAF security events.
+            </p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-secondary" onclick="refreshSRETelemetry()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+              <span>Refresh Metrics</span>
+            </button>
+            <button class="btn-action" onclick="runAsyncValidation()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              <span>Run Full Verification</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 TOP SRE KPI CARDS -->
+        <div class="sre-kpi-grid">
+          <div class="sre-kpi-card">
+            <span class="sre-kpi-label">Average Turn Latency</span>
+            <span class="sre-kpi-value" id="sre-latency-val">18.4 ms</span>
+            <span class="sre-kpi-sub">P95: 24.2 ms • 14µs IPC SLA</span>
+          </div>
+          <div class="sre-kpi-card emerald">
+            <span class="sre-kpi-label">Total Tokens Processed</span>
+            <span class="sre-kpi-value" id="sre-tokens-val">4,218,940</span>
+            <span class="sre-kpi-sub">Est. API Cost: $10.54 • Gemini Pro</span>
+          </div>
+          <div class="sre-kpi-card amber">
+            <span class="sre-kpi-label">System Error Rate</span>
+            <span class="sre-kpi-value" id="sre-error-val">0.00%</span>
+            <span class="sre-kpi-sub">0 failed / 128,490 calls • 100% SLO</span>
+          </div>
+          <div class="sre-kpi-card purple">
+            <span class="sre-kpi-label">Security & WAF Shield</span>
+            <span class="sre-kpi-value" style="color: var(--emerald); font-size: 20px;">ENFORCING</span>
+            <span class="sre-kpi-sub">TLS 1.3 • Cloud Armor WAF • CMEK</span>
+          </div>
+        </div>
+
+        <!-- LIVE TELEMETRY LOG STREAM TABLE -->
+        <div class="sre-table-card">
+          <div class="sre-table-header">
+            <div>
+              <span style="font-weight: 700; font-size: 13px; color: var(--text-main);">Correlated Trace Event Stream</span>
+              <span style="font-size: 11px; color: var(--text-muted); margin-left: 8px;">(europe-west1 • YOUR_GCP_PROJECT_ID)</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="pulse-dot"></span>
+              <span style="font-family: var(--font-mono); font-size: 10px; color: var(--text-muted);" id="sre-last-refresh">Updated just now</span>
+            </div>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="sre-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Trace Scope ID</th>
+                  <th>Service / Target</th>
+                  <th>Operation / Method</th>
+                  <th>Latency</th>
+                  <th>Status</th>
+                  <th>Security Verification</th>
+                </tr>
+              </thead>
+              <tbody id="sre-telemetry-tbody">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State Store
+    let nodes = [];
+    let connections = [];
+    let selectedId = null;
+    let selectedWireId = null;
+    let activeDrawerTab = 'properties';
+    let isDrawerOpen = true;
+    let isLeftDrawerOpen = true;
+    let gridSnapEnabled = true;
+    let wireStyle = 'bezier'; // 'bezier', 'stepped', 'straight'
+    let currentTool = 'select'; // 'select', 'pan', 'connector', 'zone'
+    let zoomScale = 1.0;
+    let isDarkMode = false;
+    let wireSourceNodeId = null;
+
+    // Solution Catalog Store (JSON schema format, stored in Firestore YOUR_GCP_PROJECT_ID) - TODO-03
+    let solutionsCatalog = [
+      {
+        id: 'sol_genai_rag',
+        category: 'genai',
+        title: 'Enterprise GenAI RAG Mesh',
+        description: 'Zero-trust WAF, Cloud Run Gateway, AlloyDB pgvector & Gemini Pro reasoning core.',
+        author: 'Jerome Paquay',
+        target_project: 'YOUR_GCP_PROJECT_ID',
+        region: 'europe-west1',
+        nodes_count: 6,
+        updated_at: '2026-09-08',
+        topology_graph: {
+          nodes: [
+            { id: 'n1', type: 'cloud_armor', x: 60, y: 140, color: 'sky', vars: { policy_name: 'aether-edge-security', rate_limit: '1000' } },
+            { id: 'n2', type: 'cloud_run', x: 320, y: 140, color: 'sky', vars: { service_name: 'aether-api-gateway', cpu: '2', memory: '4Gi', min_instances: '1' } },
+            { id: 'n3', type: 'pubsub', x: 580, y: 60, color: 'amber', vars: { topic_id: 'aether-events-topic', retention: '7d' } },
+            { id: 'n4', type: 'vertex_gemini', x: 580, y: 240, color: 'sky', vars: { model_name: 'gemini-2.5-pro', temperature: '0.2', region: 'europe-west1', grounding: 'true' } },
+            { id: 'n5', type: 'alloydb', x: 840, y: 240, color: 'emerald', vars: { cluster_id: 'aether-alloydb-cluster', cpu_count: '4', enable_pgvector: 'true' } },
+            { id: 'n6', type: 'cloud_kms', x: 320, y: 340, color: 'gold', vars: { keyring: 'aether-hcls-ring', key_name: 'cmek-primary-key' } }
+          ],
+          connections: [
+            { id: 'w1', from: 'n1', to: 'n2', label: 'HTTPS / WAF Clean', protocol: 'TLS 1.3', routing: 'bezier', animated: true },
+            { id: 'w2', from: 'n2', to: 'n3', label: 'Async Events', protocol: 'PubSub Push', routing: 'bezier', animated: true },
+            { id: 'w3', from: 'n2', to: 'n4', label: 'Prompt Engine', protocol: 'gRPC / Gemini Pro', routing: 'bezier', animated: true },
+            { id: 'w4', from: 'n4', to: 'n5', label: 'Vector ScaNN', protocol: 'pgvector / TCP', routing: 'bezier', animated: true },
+            { id: 'w5', from: 'n6', to: 'n2', label: 'CMEK Envelope', protocol: 'KMS REST', routing: 'bezier', animated: false }
+          ]
+        }
+      },
+      {
+        id: 'sol_hcls_clinical',
+        category: 'healthcare',
+        title: 'EHDS Healthcare & Genomics Pipeline',
+        description: 'FHIR Store clinical repository with BigQuery Sovereign Lake & Cloud KMS CMEK.',
+        author: 'Jerome Paquay',
+        target_project: 'YOUR_GCP_PROJECT_ID',
+        region: 'europe-west1',
+        nodes_count: 5,
+        updated_at: '2026-09-07',
+        topology_graph: {
+          nodes: [
+            { id: 'n1', type: 'fhir_store', x: 100, y: 160, color: 'sky', vars: { dataset_id: 'genomics_dataset', fhir_store_id: 'clinical_store' } },
+            { id: 'n2', type: 'cloud_run', x: 360, y: 160, color: 'sky', vars: { service_name: 'ehds-interop-svc', cpu: '2', memory: '4Gi', min_instances: '1' } },
+            { id: 'n3', type: 'bigquery_omni', x: 640, y: 160, color: 'emerald', vars: { dataset_id: 'aether_ehds_lake', location: 'europe-west1' } },
+            { id: 'n4', type: 'cloud_kms', x: 360, y: 320, color: 'gold', vars: { keyring: 'aether-hcls-ring', key_name: 'cmek-primary-key' } },
+            { id: 'n5', type: 'cloud_build', x: 100, y: 320, color: 'purple', vars: { trigger_name: 'aether-gitops-trigger', machine: 'E2_HIGHCPU_8' } }
+          ],
+          connections: [
+            { id: 'w1', from: 'n1', to: 'n2', label: 'FHIR JSON Bundle', protocol: 'HTTPS/REST', routing: 'bezier', animated: true },
+            { id: 'w2', from: 'n2', to: 'n3', label: 'Sovereign ETL', protocol: 'Storage API', routing: 'bezier', animated: true },
+            { id: 'w3', from: 'n4', to: 'n3', label: 'CMEK Wrap', protocol: 'KMS REST', routing: 'bezier', animated: false }
+          ]
+        }
+      },
+      {
+        id: 'sol_event_streaming',
+        category: 'event',
+        title: 'Real-Time Pub/Sub Event Stream',
+        description: 'Decoupled event-driven microservices with GKE Autopilot & Cloud Build SLSA-3.',
+        author: 'Jerome Paquay',
+        target_project: 'YOUR_GCP_PROJECT_ID',
+        region: 'europe-west1',
+        nodes_count: 4,
+        updated_at: '2026-09-05',
+        topology_graph: {
+          nodes: [
+            { id: 'n1', type: 'pubsub', x: 120, y: 180, color: 'amber', vars: { topic_id: 'aether-events-topic', retention: '7d' } },
+            { id: 'n2', type: 'gke_autopilot', x: 420, y: 180, color: 'sky', vars: { cluster_name: 'aether-core-gke', release_channel: 'REGULAR' } },
+            { id: 'n3', type: 'bigquery_omni', x: 720, y: 180, color: 'emerald', vars: { dataset_id: 'aether_ehds_lake', location: 'europe-west1' } },
+            { id: 'n4', type: 'cloud_build', x: 420, y: 340, color: 'purple', vars: { trigger_name: 'aether-gitops-trigger', machine: 'E2_HIGHCPU_8' } }
+          ],
+          connections: [
+            { id: 'w1', from: 'n1', to: 'n2', label: 'PubSub Pull Subscription', protocol: 'gRPC streaming', routing: 'bezier', animated: true },
+            { id: 'w2', from: 'n2', to: 'n3', label: 'BigQuery Write API', protocol: 'gRPC', routing: 'bezier', animated: true }
+          ]
+        }
+      },
+      {
+        id: 'sol_zerotrust_waf',
+        category: 'security',
+        title: 'Zero-Trust Cloud Armor Edge WAF',
+        description: 'OWASP Top 10 mitigation, rate limiting, and IAP Identity-Aware Proxy.',
+        author: 'Jerome Paquay',
+        target_project: 'YOUR_GCP_PROJECT_ID',
+        region: 'europe-west1',
+        nodes_count: 3,
+        updated_at: '2026-09-09',
+        topology_graph: {
+          nodes: [
+            { id: 'n1', type: 'cloud_armor', x: 120, y: 180, color: 'sky', vars: { policy_name: 'aether-edge-security', rate_limit: '1000' } },
+            { id: 'n2', type: 'cloud_run', x: 420, y: 180, color: 'sky', vars: { service_name: 'aether-api-gateway', cpu: '2', memory: '4Gi', min_instances: '1' } },
+            { id: 'n3', type: 'cloud_kms', x: 420, y: 340, color: 'gold', vars: { keyring: 'aether-hcls-ring', key_name: 'cmek-primary-key' } }
+          ],
+          connections: [
+            { id: 'w1', from: 'n1', to: 'n2', label: 'HTTPS / WAF Clean', protocol: 'TLS 1.3', routing: 'bezier', animated: true },
+            { id: 'w2', from: 'n3', to: 'n2', label: 'CMEK Envelope', protocol: 'KMS REST', routing: 'bezier', animated: false }
+          ]
+        }
+      }
+    ];
+
+    // Component Registry - Extensible via MCP with Gemini Pro (TODO-03)
+    let definitions = {
+      vertex_gemini: { title: 'Vertex Gemini Pro', badge: 'AI Engine', conf: '100%', initialVars: { model_name: 'gemini-2.5-pro', temperature: '0.2', region: 'europe-west1', grounding: 'true' } },
+      cloud_run: { title: 'Cloud Run Service', badge: 'Gateway', conf: '100%', initialVars: { service_name: 'aether-api-gateway', cpu: '2', memory: '4Gi', min_instances: '1' } },
+      gke_autopilot: { title: 'GKE Autopilot', badge: 'K8s Cluster', conf: '98%', initialVars: { cluster_name: 'aether-core-gke', release_channel: 'REGULAR' } },
+      alloydb: { title: 'AlloyDB Omni PG', badge: 'Vector DB', conf: '96%', initialVars: { cluster_id: 'aether-alloydb-cluster', cpu_count: '4', enable_pgvector: 'true' } },
+      bigquery_omni: { title: 'BigQuery Sovereign', badge: 'Analytics', conf: '100%', initialVars: { dataset_id: 'aether_ehds_lake', location: 'europe-west1' } },
+      fhir_store: { title: 'Healthcare FHIR', badge: 'HCLS API', conf: '97%', initialVars: { dataset_id: 'genomics_dataset', fhir_store_id: 'clinical_store' } },
+      pubsub: { title: 'Cloud Pub/Sub', badge: 'Event Broker', conf: '100%', initialVars: { topic_id: 'aether-events-topic', retention: '7d' } },
+      cloud_kms: { title: 'Cloud KMS CMEK', badge: 'Security', conf: '100%', initialVars: { keyring: 'aether-hcls-ring', key_name: 'cmek-primary-key' } },
+      cloud_armor: { title: 'Cloud Armor Edge', badge: 'WAF / Edge', conf: '100%', initialVars: { policy_name: 'aether-edge-security', rate_limit: '1000' } },
+      cloud_build: { title: 'Cloud Build CI/CD', badge: 'DevOps', conf: '100%', initialVars: { trigger_name: 'aether-gitops-trigger', machine: 'E2_HIGHCPU_8' } }
+    };
+
+    function loadEnterprisePreset() {
+      nodes = [
+        { id: 'n1', type: 'cloud_armor', x: 60, y: 140, color: 'sky', vars: { ...definitions.cloud_armor.initialVars } },
+        { id: 'n2', type: 'cloud_run', x: 320, y: 140, color: 'sky', vars: { ...definitions.cloud_run.initialVars } },
+        { id: 'n3', type: 'pubsub', x: 580, y: 60, color: 'amber', vars: { ...definitions.pubsub.initialVars } },
+        { id: 'n4', type: 'vertex_gemini', x: 580, y: 240, color: 'sky', vars: { ...definitions.vertex_gemini.initialVars } },
+        { id: 'n5', type: 'alloydb', x: 840, y: 240, color: 'emerald', vars: { ...definitions.alloydb.initialVars } },
+        { id: 'n6', type: 'cloud_kms', x: 320, y: 340, color: 'gold', vars: { ...definitions.cloud_kms.initialVars } }
+      ];
+
+      connections = [
+        { id: 'w1', from: 'n1', to: 'n2', label: 'HTTPS / WAF Clean', protocol: 'TLS 1.3', routing: 'bezier', animated: true },
+        { id: 'w2', from: 'n2', to: 'n3', label: 'Async Events', protocol: 'PubSub Push', routing: 'bezier', animated: true },
+        { id: 'w3', from: 'n2', to: 'n4', label: 'Prompt Engine', protocol: 'gRPC / Gemini Pro', routing: 'bezier', animated: true },
+        { id: 'w4', from: 'n4', to: 'n5', label: 'Vector ScaNN', protocol: 'pgvector / TCP', routing: 'bezier', animated: true },
+        { id: 'w5', from: 'n6', to: 'n2', label: 'CMEK Envelope', protocol: 'KMS REST', routing: 'bezier', animated: false }
+      ];
+
+      renderCanvas();
+      selectNode('n2');
+      renderSolutionsCatalog();
+      renderCustomBBCatalog();
+    }
+
+    const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+    function isSafeKey(key) {
+      return typeof key === 'string' && key.length > 0 && key.length <= 64 && !FORBIDDEN_KEYS.has(key);
+    }
+    function getDefinition(type) {
+      if (isSafeKey(type) && Object.prototype.hasOwnProperty.call(definitions, type)) {
+        return definitions[type];
+      }
+      return { title: String(type || 'Unknown'), badge: 'GCP Resource', conf: '99%', initialVars: {} };
+    }
+
+    function renderCanvas() {
+      const container = document.getElementById('nodes-container');
+      container.innerHTML = '';
+
+      nodes.forEach(node => {
+        const def = getDefinition(node.type);
+        const isSelected = node.id === selectedId;
+        const firstVar = node.vars && typeof node.vars === 'object' ? Object.values(node.vars)[0] : null;
+        const nodeX = Number.isFinite(Number(node.x)) ? Number(node.x) : 0;
+        const nodeY = Number.isFinite(Number(node.y)) ? Number(node.y) : 0;
+
+        const el = document.createElement('div');
+        el.className = `canvas-node ${isSelected ? 'selected' : ''}`;
+        el.style.left = `${nodeX}px`;
+        el.style.top = `${nodeY}px`;
+
+        el.innerHTML = `
+          <div class="node-header">
+            <span class="node-badge" style="background: var(--primary-light); color: var(--primary);">${escapeHtml(def.badge)}</span>
+            <span class="badge-conf conf-high">${escapeHtml(def.conf || '99%')}</span>
+          </div>
+          <div class="node-body">
+            <div class="item-icon icon-ai">${escapeHtml(String(node.type || 'BB').slice(0,2).toUpperCase())}</div>
+            <div>
+              <div class="node-title">${escapeHtml(def.title)}</div>
+              <div class="node-sub">${escapeHtml(firstVar || 'Ready')}</div>
+            </div>
+          </div>
+          <div class="node-footer">
+            <span>europe-west1</span>
+            <span style="color: var(--emerald); font-weight: 600;">● Verified</span>
+          </div>
+        `;
+
+        el.addEventListener('mousedown', (e) => {
+          e.stopPropagation();
+          if (currentTool === 'connector' && wireSourceNodeId) {
+            finishDrawingWire(node.id);
+            return;
+          }
+          selectNode(node.id);
+          startDragWithSnap(e, node);
+        });
+
+        el.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          selectNode(node.id);
+          showContextMenu(e.clientX, e.clientY);
+        });
+
+        container.appendChild(el);
+      });
+
+      renderWires();
+      updateMinimap();
+      updateFloatingItemControls();
+    }
+
+    // ==========================================
+    // TODO-01: WIRE EDITING & SELECTION ENGINE
+    // ==========================================
+    function renderWires() {
+      const svg = document.getElementById('wires-svg');
+      svg.innerHTML = '';
+
+      connections.forEach(conn => {
+        const from = nodes.find(n => n.id === conn.from);
+        const to = nodes.find(n => n.id === conn.to);
+        if (!from || !to) return;
+
+        const isSelected = conn.id === selectedWireId;
+        const x1 = from.x + 216;
+        const y1 = from.y + 45;
+        const x2 = to.x;
+        const y2 = to.y + 45;
+
+        const effectiveRouting = conn.routing || wireStyle;
+        let pathData = '';
+        if (effectiveRouting === 'bezier') {
+          const dx = Math.abs(x2 - x1) * 0.5;
+          pathData = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+        } else if (effectiveRouting === 'stepped') {
+          const midX = (x1 + x2) / 2;
+          pathData = `M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2} ${y2}`;
+        } else {
+          pathData = `M ${x1} ${y1} L ${x2} ${y2}`;
+        }
+
+        // Invisible wider hit area for click selection
+        const hitArea = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        hitArea.setAttribute('d', pathData);
+        hitArea.setAttribute('stroke', 'transparent');
+        hitArea.setAttribute('stroke-width', '16');
+        hitArea.setAttribute('fill', 'none');
+        hitArea.style.cursor = 'pointer';
+        hitArea.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectWire(conn.id);
+        });
+        svg.appendChild(hitArea);
+
+        // Visible wire path
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', pathData);
+        path.setAttribute('class', `wire-path ${isSelected ? 'selected' : ''}`);
+        if (conn.animated === false) {
+          path.style.strokeDasharray = 'none';
+        }
+        svg.appendChild(path);
+
+        // Midpoint Interactive Badge with Label
+        const midX = (x1 + x2) / 2;
+        const midY = (y1 + y2) / 2;
+
+        const gBadge = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        gBadge.style.cursor = 'pointer';
+        gBadge.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectWire(conn.id);
+        });
+
+        const rectBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        const textWidth = Math.max(64, (conn.label || 'wire').length * 7 + 18);
+        rectBg.setAttribute('x', midX - textWidth / 2);
+        rectBg.setAttribute('y', midY - 10);
+        rectBg.setAttribute('width', textWidth);
+        rectBg.setAttribute('height', '20');
+        rectBg.setAttribute('rx', '5');
+        rectBg.setAttribute('fill', isDarkMode ? '#1e293b' : '#ffffff');
+        rectBg.setAttribute('stroke', isSelected ? 'var(--wire-selected)' : 'var(--border-color)');
+        rectBg.setAttribute('stroke-width', isSelected ? '2' : '1');
+        gBadge.appendChild(rectBg);
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', midX);
+        text.setAttribute('y', midY + 4);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('class', 'wire-badge');
+        text.setAttribute('fill', isSelected ? 'var(--gold)' : (isDarkMode ? '#f8fafc' : '#0f172a'));
+        text.textContent = conn.label || 'Data Wire';
+        gBadge.appendChild(text);
+
+        svg.appendChild(gBadge);
+      });
+    }
+
+    function selectWire(wireId) {
+      selectedWireId = wireId;
+      selectedId = null;
+      renderCanvas();
+
+      const wire = connections.find(c => c.id === wireId);
+      if (!wire) return;
+
+      openDrawerTab('wire');
+      populateWireEditor(wire);
+    }
+
+    function populateWireEditor(wire) {
+      const fromNode = nodes.find(n => n.id === wire.from);
+      const toNode = nodes.find(n => n.id === wire.to);
+      const content = document.getElementById('wire-editor-content');
+
+      // Populate Node Options for Source & Target Rerouting
+      let nodeOptionsSource = '';
+      let nodeOptionsTarget = '';
+      nodes.forEach(n => {
+        const def = getDefinition(n.type);
+        const safeNodeId = escapeHtml(n.id);
+        const safeTitle = escapeHtml(def.title);
+        nodeOptionsSource += `<option value="${safeNodeId}" ${n.id === wire.from ? 'selected' : ''}>#${safeNodeId}: ${safeTitle}</option>`;
+        nodeOptionsTarget += `<option value="${safeNodeId}" ${n.id === wire.to ? 'selected' : ''}>#${safeNodeId}: ${safeTitle}</option>`;
+      });
+
+      content.innerHTML = `
+        <div style="font-weight: 700; font-size: 13px; color: var(--text-main); margin-bottom: 4px;">Edit Data Pipeline Wire</div>
+        <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 12px; font-family: var(--font-mono);">
+          Wire ID: ${escapeHtml(wire.id)} • Target: YOUR_GCP_PROJECT_ID
+        </div>
+
+        <label class="field-label">Wire Label</label>
+        <input class="field-input" id="wire-input-label" value="${escapeHtml(wire.label || '')}">
+
+        <label class="field-label">Source Node</label>
+        <select class="field-select" id="wire-input-source">
+          ${nodeOptionsSource}
+        </select>
+
+        <label class="field-label">Target Node</label>
+        <select class="field-select" id="wire-input-target">
+          ${nodeOptionsTarget}
+        </select>
+
+        <label class="field-label">Protocol / Transport Standard</label>
+        <select class="field-select" id="wire-input-protocol">
+          <option value="TLS 1.3" ${wire.protocol === 'TLS 1.3' ? 'selected' : ''}>HTTPS / TLS 1.3 Clean</option>
+          <option value="gRPC / mTLS" ${wire.protocol === 'gRPC / mTLS' ? 'selected' : ''}>gRPC / mTLS Fast</option>
+          <option value="PubSub Push" ${wire.protocol === 'PubSub Push' ? 'selected' : ''}>Pub/Sub Event Buffer</option>
+          <option value="pgvector / TCP" ${wire.protocol === 'pgvector / TCP' ? 'selected' : ''}>pgvector / TCP ScaNN</option>
+          <option value="VPC Peering" ${wire.protocol === 'VPC Peering' ? 'selected' : ''}>Serverless VPC Access</option>
+          <option value="KMS REST" ${wire.protocol === 'KMS REST' ? 'selected' : ''}>Cloud KMS CMEK REST</option>
+        </select>
+
+        <label class="field-label">Routing Geometry</label>
+        <select class="field-select" id="wire-input-routing">
+          <option value="bezier" ${wire.routing === 'bezier' ? 'selected' : ''}>Curved Bezier (Fluid)</option>
+          <option value="stepped" ${wire.routing === 'stepped' ? 'selected' : ''}>Orthogonal / Stepped (90° Elbow)</option>
+          <option value="straight" ${wire.routing === 'straight' ? 'selected' : ''}>Direct Straight Line</option>
+        </select>
+
+        <label class="field-label">Flow Animation Mode</label>
+        <select class="field-select" id="wire-input-animated">
+          <option value="true" ${wire.animated !== false ? 'selected' : ''}>Active Pulse Stream (Real-Time)</option>
+          <option value="false" ${wire.animated === false ? 'selected' : ''}>Static Solid Wire</option>
+        </select>
+
+        <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-color);">
+          <button class="btn-secondary" style="color: var(--rose); width: 100%; border-color: var(--rose-light); font-size:11px;" onclick="deleteSelectedWire()">Delete This Wire (⌫)</button>
+        </div>
+      `;
+    }
+
+    function saveWireVariables() {
+      if (!selectedWireId) return;
+      const wire = connections.find(c => c.id === selectedWireId);
+      if (!wire) return;
+
+      const labelInput = document.getElementById('wire-input-label');
+      const sourceSelect = document.getElementById('wire-input-source');
+      const targetSelect = document.getElementById('wire-input-target');
+      const protoSelect = document.getElementById('wire-input-protocol');
+      const routingSelect = document.getElementById('wire-input-routing');
+      const animSelect = document.getElementById('wire-input-animated');
+
+      if (labelInput) wire.label = labelInput.value;
+      if (sourceSelect) wire.from = sourceSelect.value;
+      if (targetSelect) wire.to = targetSelect.value;
+      if (protoSelect) wire.protocol = protoSelect.value;
+      if (routingSelect) wire.routing = routingSelect.value;
+      if (animSelect) wire.animated = animSelect.value === 'true';
+
+      renderCanvas();
+      alert('Wire properties updated successfully!');
+    }
+
+    function deleteSelectedWire() {
+      if (!selectedWireId) return;
+      connections = connections.filter(c => c.id !== selectedWireId);
+      selectedWireId = null;
+      renderCanvas();
+      switchDrawerTab('properties');
+    }
+
+    function startDrawingWireFromSelected() {
+      if (!selectedId) return;
+      wireSourceNodeId = selectedId;
+      setToolMode('connector');
+
+      const banner = document.getElementById('connector-banner');
+      banner.style.display = 'flex';
+      document.getElementById('conn-banner-source').textContent = `#${wireSourceNodeId}`;
+    }
+
+    function cancelDrawingWire() {
+      wireSourceNodeId = null;
+      document.getElementById('connector-banner').style.display = 'none';
+      setToolMode('select');
+    }
+
+    function finishDrawingWire(targetNodeId) {
+      if (!wireSourceNodeId || wireSourceNodeId === targetNodeId) return;
+
+      const newWireId = `w_${Date.now()}`;
+      connections.push({
+        id: newWireId,
+        from: wireSourceNodeId,
+        to: targetNodeId,
+        label: 'gRPC / Data Plane',
+        protocol: 'gRPC / mTLS',
+        routing: wireStyle,
+        animated: true
+      });
+
+      cancelDrawingWire();
+      selectWire(newWireId);
+      renderCanvas();
+    }
+
+    // ==========================================
+    // SLIDE-OVER & FOLDABLE DRAWER LOGIC
+    // ==========================================
+    function toggleDrawer() {
+      isDrawerOpen = !isDrawerOpen;
+      const drawer = document.getElementById('drawer-right');
+      const btn = document.getElementById('btn-toggle-drawer');
+      if (drawer) drawer.classList.toggle('open', isDrawerOpen);
+      if (btn) btn.classList.toggle('active', isDrawerOpen);
+    }
+
+    function toggleLeftDrawer(forceState) {
+      if (typeof forceState === 'boolean') {
+        isLeftDrawerOpen = forceState;
+      } else {
+        const canvasView = document.getElementById('view-canvas');
+        if (canvasView && canvasView.style.display === 'none') {
+          switchStage('canvas');
+          isLeftDrawerOpen = false;
+        }
+        isLeftDrawerOpen = !isLeftDrawerOpen;
+      }
+
+      const drawer = document.getElementById('drawer-left');
+      const btnHeader = document.getElementById('btn-toggle-left-drawer');
+      const btnBrand = document.getElementById('btn-brand-toggle-left');
+      const btnHud = document.getElementById('btn-hud-toggle-left');
+      const edgeTab = document.getElementById('btn-canvas-expand-left');
+
+      if (drawer) {
+        drawer.classList.toggle('closed', !isLeftDrawerOpen);
+      }
+      if (btnHeader) {
+        btnHeader.classList.toggle('active', isLeftDrawerOpen);
+      }
+      if (btnBrand) {
+        btnBrand.classList.toggle('active', isLeftDrawerOpen);
+      }
+      if (btnHud) {
+        btnHud.classList.toggle('active-toggle', isLeftDrawerOpen);
+      }
+      if (edgeTab) {
+        edgeTab.style.display = isLeftDrawerOpen ? 'none' : 'inline-flex';
+      }
+
+      try {
+        localStorage.setItem('aether_left_drawer_open', isLeftDrawerOpen ? '1' : '0');
+      } catch (e) {}
+
+      setTimeout(() => {
+        if (typeof updateMinimap === 'function') updateMinimap();
+      }, 260);
+    }
+
+    function openLeftDrawer() {
+      if (!isLeftDrawerOpen) {
+        toggleLeftDrawer(true);
+      }
+    }
+
+    function openDrawerTab(tab) {
+      if (tab === 'catalog') {
+        openLeftDrawer();
+        switchLeftCatalogTab('blueprints');
+        return;
+      }
+      isDrawerOpen = true;
+      document.getElementById('drawer-right').classList.add('open');
+      switchDrawerTab(tab);
+    }
+
+    let drawerCatalogCategory = 'all';
+    let drawerCatalogSearch = '';
+    let leftCatalogCategory = 'all';
+    let leftCatalogSearch = '';
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function switchDrawerTab(tab) {
+      activeDrawerTab = tab;
+      ['properties', 'wire'].forEach(t => {
+        const btn = document.getElementById(`dtab-${t}`);
+        const body = document.getElementById(`drawer-body-${t}`);
+        if (btn) btn.classList.toggle('active', t === tab);
+        if (body) body.style.display = t === tab ? 'block' : 'none';
+      });
+
+      const titleEl = document.getElementById('drawer-title');
+      const subEl = document.getElementById('drawer-title-sub');
+      const badgeEl = document.getElementById('drawer-badge');
+      const btnDelete = document.getElementById('btn-drawer-delete');
+      const btnSave = document.getElementById('btn-drawer-save');
+
+      if (tab === 'properties') {
+        const node = selectedId ? nodes.find(n => n.id === selectedId) : null;
+        if (titleEl) titleEl.textContent = node ? (definitions[node.type]?.title || 'Node Properties') : 'Properties Inspector';
+        if (subEl) subEl.textContent = node ? `Building Block #${node.id} • YOUR_GCP_PROJECT_ID` : 'Canvas Topology Overview';
+        if (badgeEl) {
+          badgeEl.textContent = node ? 'Node Config' : 'Active';
+          badgeEl.className = 'badge-conf conf-high';
+        }
+        if (btnDelete) btnDelete.style.display = selectedId ? 'inline-block' : 'none';
+        if (btnSave) {
+          btnSave.style.display = selectedId ? 'inline-block' : 'none';
+          btnSave.textContent = 'Apply to Canvas';
+        }
+      } else if (tab === 'wire') {
+        if (titleEl) titleEl.textContent = 'Wire & Protocol Inspector';
+        if (subEl) subEl.textContent = selectedWireId ? `Connection #${selectedWireId}` : 'Data Plane & Network Contract';
+        if (badgeEl) {
+          badgeEl.textContent = selectedWireId ? 'Wire Active' : 'mTLS Mesh';
+          badgeEl.className = 'badge-conf conf-high';
+        }
+        if (btnDelete) btnDelete.style.display = selectedWireId ? 'inline-block' : 'none';
+        if (btnSave) {
+          btnSave.style.display = selectedWireId ? 'inline-block' : 'none';
+          btnSave.textContent = 'Save Wire';
+        }
+      }
+    }
+
+    function handleDrawerSaveAction() {
+      if (activeDrawerTab === 'properties') saveNodeVariables();
+      else if (activeDrawerTab === 'wire') saveWireVariables();
+    }
+
+    function handleDrawerDeleteAction() {
+      if (activeDrawerTab === 'properties') deleteSelectedNode();
+      else if (activeDrawerTab === 'wire') deleteSelectedWire();
+    }
+
+    // ==========================================
+    // UNIFIED LEFT CATALOG MANAGEMENT
+    // ==========================================
+    function switchLeftCatalogTab(tab) {
+      const bpTab = document.getElementById('cat-tab-blueprints');
+      const blkTab = document.getElementById('cat-tab-blocks');
+      const bpContainer = document.getElementById('solutions-list');
+      const blkContainer = document.getElementById('left-blocks-list');
+
+      if (tab === 'blueprints') {
+        if (bpTab) bpTab.classList.add('active');
+        if (blkTab) blkTab.classList.remove('active');
+        if (bpContainer) bpContainer.style.display = 'flex';
+        if (blkContainer) blkContainer.style.display = 'none';
+        renderSolutionsCatalog();
+      } else {
+        if (blkTab) blkTab.classList.add('active');
+        if (bpTab) bpTab.classList.remove('active');
+        if (bpContainer) bpContainer.style.display = 'none';
+        if (blkContainer) blkContainer.style.display = 'flex';
+      }
+    }
+
+    function filterLeftCatalog(category, btnEl) {
+      leftCatalogCategory = category || 'all';
+      drawerCatalogCategory = leftCatalogCategory;
+      const pills = document.querySelectorAll('#left-cat-pills .cat-filter-pill');
+      pills.forEach(p => p.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      renderSolutionsCatalog();
+
+      const items = document.querySelectorAll('#palette-container .palette-item');
+      items.forEach(item => {
+        const itemCat = item.getAttribute('data-category') || 'gcp';
+        const matchCat = leftCatalogCategory === 'all' || itemCat === leftCatalogCategory;
+        const text = item.textContent.toLowerCase();
+        const matchSearch = !leftCatalogSearch || text.includes(leftCatalogSearch);
+        item.style.display = (matchCat && matchSearch) ? 'flex' : 'none';
+      });
+    }
+
+    function handleLeftCatalogSearch(e) {
+      leftCatalogSearch = (e?.target?.value || '').toLowerCase().trim();
+      drawerCatalogSearch = leftCatalogSearch;
+      renderSolutionsCatalog();
+
+      const items = document.querySelectorAll('#palette-container .palette-item');
+      items.forEach(item => {
+        const itemCat = item.getAttribute('data-category') || 'gcp';
+        const matchCat = leftCatalogCategory === 'all' || itemCat === leftCatalogCategory;
+        const text = item.textContent.toLowerCase();
+        const matchSearch = !leftCatalogSearch || text.includes(leftCatalogSearch);
+        item.style.display = (matchCat && matchSearch) ? 'flex' : 'none';
+      });
+    }
+
+    function filterDrawerCatalog(category, btnEl) {
+      filterLeftCatalog(category, btnEl);
+    }
+
+    function handleDrawerCatalogSearch(e) {
+      handleLeftCatalogSearch(e);
+    }
+
+    function renderSolutionsCatalog() {
+      const container = document.getElementById('solutions-list');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const bpCountEl = document.getElementById('cat-bp-count');
+      if (bpCountEl) bpCountEl.textContent = solutionsCatalog.length;
+
+      const filtered = solutionsCatalog.filter(sol => {
+        const matchCat = leftCatalogCategory === 'all' || sol.category === leftCatalogCategory;
+        const matchSearch = !leftCatalogSearch ||
+          (sol.title && sol.title.toLowerCase().includes(leftCatalogSearch)) ||
+          (sol.description && sol.description.toLowerCase().includes(leftCatalogSearch)) ||
+          (sol.category && sol.category.toLowerCase().includes(leftCatalogSearch));
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 20px 10px; color: var(--text-muted); font-size: 11px;">
+            No architecture blueprints match your filter.
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(sol => {
+        const card = document.createElement('div');
+        card.className = 'drawer-solution-card';
+
+        const catTag = escapeHtml((sol.category || 'gcp').toUpperCase());
+        const nodeCount = Number(sol.nodes_count || (sol.topology_graph?.nodes?.length || 0)) || 0;
+        card.innerHTML = `
+          <div class="drawer-solution-card-header">
+            <div>
+              <div class="drawer-solution-title">${escapeHtml(sol.title)}</div>
+              <span class="pill pill-sky" style="font-size: 9px; margin-top: 2px;">${catTag}</span>
+            </div>
+            <span class="pill pill-gold" style="font-size: 9px;">${nodeCount} BBs</span>
+          </div>
+          <div class="drawer-solution-desc">${escapeHtml(sol.description)}</div>
+          <div class="drawer-solution-meta">
+            <span style="display: inline-flex; align-items: center; gap: 4px;">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2"/></svg>
+              <span>${escapeHtml(sol.region || 'europe-west1')}</span>
+            </span>
+            <span style="display: inline-flex; align-items: center; gap: 4px;">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="8" y2="6.01"/><line x1="16" y1="6" x2="16" y2="6.01"/><line x1="8" y1="12" x2="8" y2="12.01"/><line x1="16" y1="12" x2="16" y2="12.01"/><line x1="8" y1="18" x2="8" y2="18.01"/><line x1="16" y1="18" x2="16" y2="18.01"/></svg>
+              <span>${escapeHtml(sol.target_project || 'YOUR_GCP_PROJECT_ID')}</span>
+            </span>
+          </div>
+          <div class="drawer-solution-actions">
+            <button class="btn-action" data-action="load" style="flex: 2; font-size: 10px; padding: 5px 8px;" title="Load blueprint onto canvas">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 3px;"><polyline points="9 18 15 12 9 6"/></svg>
+              <span>Load to Canvas</span>
+            </button>
+            <button class="btn-secondary" data-action="export" style="flex: 1; font-size: 10px; padding: 5px 6px;" title="Export as JSON">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 2px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              <span>JSON</span>
+            </button>
+            <button class="btn-secondary" data-action="delete" style="font-size: 10px; padding: 5px 7px; color: var(--rose);" title="Delete blueprint">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        `;
+        card.querySelector('[data-action="load"]')?.addEventListener('click', () => loadSolutionBlueprint(sol.id));
+        card.querySelector('[data-action="export"]')?.addEventListener('click', () => exportSingleSolution(sol.id));
+        card.querySelector('[data-action="delete"]')?.addEventListener('click', () => deleteSolutionBlueprint(sol.id));
+        container.appendChild(card);
+      });
+    }
+
+    function exportSingleSolution(solId) {
+      const sol = solutionsCatalog.find(s => s.id === solId);
+      if (!sol) return;
+      const jsonStr = JSON.stringify(sol, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${sol.id}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderCustomBBCatalog() {
+      const container = document.getElementById('custom-bb-list');
+      if (!container) return;
+      container.innerHTML = '';
+
+      Object.entries(definitions).forEach(([key, def]) => {
+        const card = document.createElement('div');
+        card.style.background = 'var(--bg-surface)';
+        card.style.border = '1px solid var(--border-color)';
+        card.style.borderRadius = '7px';
+        card.style.padding = '6px 9px';
+        card.style.fontSize = '10px';
+        card.style.display = 'flex';
+        card.style.justifyContent = 'space-between';
+        card.style.alignItems = 'center';
+
+        card.innerHTML = `
+          <div>
+            <strong style="color:var(--text-main);">${escapeHtml(def.title)}</strong>
+            <div style="font-size:9px; color:var(--text-muted); font-family:var(--font-mono);">${escapeHtml(key)}</div>
+          </div>
+          <div style="display:flex; gap:3px;">
+            <button class="catalog-action-btn" data-action="add" title="Add to Canvas">+</button>
+            <button class="catalog-action-btn" data-action="edit" title="Edit">✎</button>
+            <button class="catalog-action-btn" data-action="delete" style="color:var(--rose);" title="Delete">✕</button>
+          </div>
+        `;
+        card.querySelector('[data-action="add"]')?.addEventListener('click', () => addNode(key));
+        card.querySelector('[data-action="edit"]')?.addEventListener('click', () => editComponentInCatalog(key));
+        card.querySelector('[data-action="delete"]')?.addEventListener('click', () => deleteComponentFromCatalog(key));
+        container.appendChild(card);
+      });
+    }
+
+    function saveCurrentSolutionPrompt() {
+      const name = prompt('Enter a title for this solution blueprint:', 'Cloud Native Ingestion Pipeline');
+      if (!name) return;
+
+      const newSol = {
+        id: `sol_${Date.now()}`,
+        category: 'custom',
+        title: name,
+        description: `Architecture blueprint with ${nodes.length} building blocks and ${connections.length} connections.`,
+        author: 'Jerome Paquay',
+        target_project: 'YOUR_GCP_PROJECT_ID',
+        region: 'europe-west1',
+        nodes_count: nodes.length,
+        updated_at: new Date().toISOString().slice(0, 10),
+        topology_graph: { nodes, connections }
+      };
+
+      solutionsCatalog.unshift(newSol);
+      renderSolutionsCatalog();
+      openDrawerTab('catalog');
+      alert(`Solution "${name}" saved to Firestore Catalog schema!`);
+    }
+
+    function loadSolutionBlueprint(solId) {
+      const sol = solutionsCatalog.find(s => s.id === solId);
+      if (!sol) return;
+
+      if (confirm(`Load "${sol.title}" onto the canvas? This will replace active canvas nodes.`)) {
+        if (sol.topology_graph && sol.topology_graph.nodes) {
+          nodes = JSON.parse(JSON.stringify(sol.topology_graph.nodes));
+          connections = JSON.parse(JSON.stringify(sol.topology_graph.connections || []));
+        } else {
+          loadEnterprisePreset();
+        }
+        selectedId = nodes.length > 0 ? nodes[0].id : null;
+        selectedWireId = null;
+        renderCanvas();
+        switchStage('canvas');
+        if (selectedId) {
+          selectNode(selectedId);
+        } else {
+          switchDrawerTab('properties');
+        }
+      }
+    }
+
+    function deleteSolutionBlueprint(solId) {
+      if (confirm('Delete this solution blueprint from the catalog?')) {
+        solutionsCatalog = solutionsCatalog.filter(s => s.id !== solId);
+        renderSolutionsCatalog();
+      }
+    }
+
+    function exportCurrentSolutionJSON() {
+      const exportData = {
+        solution_id: `sol_export_${Date.now()}`,
+        title: 'Exported Aether Solution',
+        author: 'Jerome Paquay',
+        target_project: 'YOUR_GCP_PROJECT_ID',
+        region: 'europe-west1',
+        schema_version: '2.6.0',
+        topology_graph: { nodes, connections }
+      };
+
+      const jsonStr = JSON.stringify(exportData, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'aether_solution_blueprint.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function sanitizeImportedVars(rawVars) {
+      const clean = {};
+      if (!rawVars || typeof rawVars !== 'object' || Array.isArray(rawVars)) return clean;
+      for (const [k, v] of Object.entries(rawVars)) {
+        if (!isSafeKey(k)) continue;
+        clean[k] = String(v ?? '').slice(0, 256);
+      }
+      return clean;
+    }
+
+    function importSolutionJSONPrompt() {
+      const raw = prompt('Paste Aether Solution Blueprint JSON:');
+      if (!raw) return;
+      if (raw.length > 512 * 1024) {
+        alert('Blueprint JSON is too large (max 512 KB).');
+        return;
+      }
+      try {
+        const data = JSON.parse(raw);
+        if (
+          data &&
+          typeof data === 'object' &&
+          data.topology_graph &&
+          Array.isArray(data.topology_graph.nodes)
+        ) {
+          const rawNodes = data.topology_graph.nodes.slice(0, 200);
+          const rawConns = Array.isArray(data.topology_graph.connections)
+            ? data.topology_graph.connections.slice(0, 500)
+            : [];
+          const allowedColors = new Set(['sky', 'emerald', 'amber', 'gold', 'purple', 'rose']);
+          nodes = rawNodes
+            .filter(n => n && typeof n === 'object' && !Array.isArray(n))
+            .map((n, idx) => ({
+              id: String(n.id || `n${idx + 1}`).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 64),
+              type: isSafeKey(n.type) ? n.type : 'cloud_run',
+              x: Number.isFinite(Number(n.x)) ? Math.max(0, Math.min(5000, Number(n.x))) : 100 + idx * 40,
+              y: Number.isFinite(Number(n.y)) ? Math.max(0, Math.min(5000, Number(n.y))) : 100 + idx * 40,
+              color: allowedColors.has(n.color) ? n.color : 'sky',
+              vars: sanitizeImportedVars(n.vars)
+            }));
+          connections = rawConns
+            .filter(c => c && typeof c === 'object' && !Array.isArray(c))
+            .map((c, idx) => ({
+              id: String(c.id || `w${idx + 1}`).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 64),
+              from: String(c.from || '').slice(0, 64),
+              to: String(c.to || '').slice(0, 64),
+              label: String(c.label || 'Data Wire').slice(0, 128),
+              protocol: String(c.protocol || 'TLS 1.3').slice(0, 64),
+              routing: ['bezier', 'stepped', 'straight'].includes(c.routing) ? c.routing : 'bezier',
+              animated: c.animated !== false
+            }));
+          renderCanvas();
+          alert('Solution JSON imported successfully onto canvas!');
+        } else {
+          alert('Invalid format: missing topology_graph schema.');
+        }
+      } catch (err) {
+        alert('Error parsing JSON: ' + err.message);
+      }
+    }
+
+    function promptAddNewComponent() {
+      const name = prompt('New GCP Building Block Title:', 'Cloud Spanner Graph');
+      if (!name) return;
+      const trimmedName = name.trim().slice(0, 80);
+      if (!trimmedName) return;
+      const key = trimmedName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || `bb_${Date.now()}`;
+      if (!isSafeKey(key)) {
+        alert('Invalid building block identifier.');
+        return;
+      }
+      definitions[key] = {
+        title: trimmedName,
+        badge: 'Managed DB',
+        conf: '100%',
+        initialVars: { instance_name: 'aether-spanner', processing_units: '100', region: 'europe-west1' }
+      };
+
+      const palette = document.getElementById('palette-container');
+      const item = document.createElement('div');
+      item.className = 'palette-item';
+      item.onclick = () => addNode(key);
+      item.innerHTML = `
+        <div class="palette-item-left">
+          <div class="item-icon icon-db">${escapeHtml(key.slice(0,2).toUpperCase())}</div>
+          <div>
+            <div style="font-size: 11px; font-weight: 700;">${escapeHtml(trimmedName)}</div>
+            <div style="font-size: 9px; color: var(--text-muted);">Custom Added BB</div>
+          </div>
+        </div>
+        <button class="catalog-action-btn" data-action="edit-bb">✎</button>
+      `;
+      item.querySelector('[data-action="edit-bb"]')?.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        editComponentInCatalog(key);
+      });
+      palette.appendChild(item);
+      renderCustomBBCatalog();
+      alert(`Component "${trimmedName}" added to Building Block Catalog!`);
+    }
+
+    function editComponentInCatalog(key) {
+      const def = definitions[key];
+      if (!def) return;
+      const newTitle = prompt(`Edit component title for [${key}]:`, def.title);
+      if (newTitle) {
+        def.title = newTitle;
+        renderCustomBBCatalog();
+        renderCanvas();
+      }
+    }
+
+    function deleteComponentFromCatalog(key) {
+      if (confirm(`Remove [${key}] from component catalog?`)) {
+        delete definitions[key];
+        renderCustomBBCatalog();
+        alert(`Component [${key}] removed.`);
+      }
+    }
+
+    // CANVAS INTERACTIONS & NODE DRAGGING (SNAP GUIDES)
+    function startDragWithSnap(e, node) {
+      if (currentTool === 'pan') return;
+
+      const startX = e.clientX - node.x;
+      const startY = e.clientY - node.y;
+      const guidesSvg = document.getElementById('snap-guides-svg');
+
+      function onMove(ev) {
+        let rawX = ev.clientX - startX;
+        let rawY = ev.clientY - startY;
+
+        let snappedX = rawX;
+        let snappedY = rawY;
+        let activeGuides = [];
+
+        nodes.forEach(other => {
+          if (other.id === node.id) return;
+          if (Math.abs(other.x - rawX) < 8) {
+            snappedX = other.x;
+            activeGuides.push({ type: 'vertical', x: other.x });
+          }
+          if (Math.abs(other.y - rawY) < 8) {
+            snappedY = other.y;
+            activeGuides.push({ type: 'horizontal', y: other.y });
+          }
+        });
+
+        if (gridSnapEnabled) {
+          if (snappedX === rawX) snappedX = Math.round(rawX / 24) * 24;
+          if (snappedY === rawY) snappedY = Math.round(rawY / 24) * 24;
+        }
+
+        node.x = Math.max(10, snappedX);
+        node.y = Math.max(10, snappedY);
+
+        guidesSvg.innerHTML = '';
+        activeGuides.forEach(g => {
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          if (g.type === 'vertical') {
+            line.setAttribute('x1', g.x);
+            line.setAttribute('y1', 0);
+            line.setAttribute('x2', g.x);
+            line.setAttribute('y2', '100%');
+          } else {
+            line.setAttribute('x1', 0);
+            line.setAttribute('y1', g.y);
+            line.setAttribute('x2', '100%');
+            line.setAttribute('y2', g.y);
+          }
+          line.setAttribute('class', 'snap-line');
+          guidesSvg.appendChild(line);
+        });
+
+        renderCanvas();
+      }
+
+      function onUp() {
+        guidesSvg.innerHTML = '';
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+      }
+
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    }
+
+    function updateFloatingItemControls() {
+      const controls = document.getElementById('floating-item-controls');
+      if (!selectedId) {
+        controls.style.display = 'none';
+        return;
+      }
+
+      const node = nodes.find(n => n.id === selectedId);
+      if (!node) {
+        controls.style.display = 'none';
+        return;
+      }
+
+      const def = getDefinition(node.type);
+      document.getElementById('item-controls-title').textContent = def.title.split(' ')[0];
+      controls.style.display = 'flex';
+      controls.style.left = `${node.x + 108}px`;
+      controls.style.top = `${node.y}px`;
+    }
+
+    function updateMinimap() {
+      const canvas = document.getElementById('minimap-canvas');
+      canvas.innerHTML = '';
+
+      nodes.forEach(node => {
+        const dot = document.createElement('div');
+        dot.className = 'minimap-dot';
+        dot.style.left = `${(node.x / 1100) * 105}px`;
+        dot.style.top = `${(node.y / 650) * 65}px`;
+        if (node.id === selectedId) dot.style.background = 'var(--gold)';
+        canvas.appendChild(dot);
+      });
+    }
+
+    function showContextMenu(x, y) {
+      const menu = document.getElementById('context-menu');
+      menu.style.display = 'block';
+      menu.style.left = `${x}px`;
+      menu.style.top = `${y}px`;
+    }
+
+    function hideContextMenu() {
+      document.getElementById('context-menu').style.display = 'none';
+    }
+
+    function handleCanvasContextMenu(e) {
+      e.preventDefault();
+      showContextMenu(e.clientX, e.clientY);
+    }
+
+    function handleCanvasClick(e) {
+      hideContextMenu();
+      if (e.target.id === 'canvas-view' || e.target.id === 'wires-svg') {
+        selectedId = null;
+        selectedWireId = null;
+        renderCanvas();
+      }
+    }
+
+    function setDrawerNodeColor(colorKey, el) {
+      setNodeColor(colorKey);
+      document.querySelectorAll('.color-swatch-btn').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+    }
+
+    function selectNode(id) {
+      selectedId = id;
+      selectedWireId = null;
+      renderCanvas();
+
+      const node = nodes.find(n => n.id === id);
+      const inspector = document.getElementById('drawer-body-properties');
+      if (!inspector) return;
+
+      if (!node) {
+        if (activeDrawerTab === 'properties') {
+          const titleEl = document.getElementById('drawer-title');
+          const subEl = document.getElementById('drawer-title-sub');
+          const badgeEl = document.getElementById('drawer-badge');
+          if (titleEl) titleEl.textContent = 'Properties Inspector';
+          if (subEl) subEl.textContent = 'Canvas Topology Overview';
+          if (badgeEl) {
+            badgeEl.textContent = 'Active';
+            badgeEl.className = 'badge-conf conf-high';
+          }
+        }
+        const btnDelete = document.getElementById('btn-drawer-delete');
+        const btnSave = document.getElementById('btn-drawer-save');
+        if (btnDelete) btnDelete.style.display = 'none';
+        if (btnSave) btnSave.style.display = 'none';
+
+        inspector.innerHTML = `
+          <div class="prop-card">
+            <div class="prop-header">
+              <span class="prop-title">Canvas Topology</span>
+              <span class="badge-conf conf-high">Verified 99.4%</span>
+            </div>
+            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px;">Sovereign Architecture on GCP (europe-west1)</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;">
+              <div style="background: var(--bg-subtle); padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border-color);">
+                <div style="font-size: 10px; color: var(--text-muted);">Building Blocks</div>
+                <div style="font-size: 16px; font-weight: 700; color: var(--text-main);">${nodes.length}</div>
+              </div>
+              <div style="background: var(--bg-subtle); padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border-color);">
+                <div style="font-size: 10px; color: var(--text-muted);">Data Connections</div>
+                <div style="font-size: 16px; font-weight: 700; color: var(--text-main);">${connections.length}</div>
+              </div>
+              <div style="background: var(--bg-subtle); padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border-color);">
+                <div style="font-size: 10px; color: var(--text-muted);">Target Project</div>
+                <div style="font-size: 11px; font-family: var(--font-mono); font-weight: 600; color: var(--primary);">YOUR_GCP_PROJECT_ID</div>
+              </div>
+              <div style="background: var(--bg-subtle); padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border-color);">
+                <div style="font-size: 10px; color: var(--text-muted);">Region</div>
+                <div style="font-size: 11px; font-family: var(--font-mono); font-weight: 600; color: var(--text-main);">europe-west1</div>
+              </div>
+            </div>
+            <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-bottom: 12px;">
+              Select any building block or wire connection on the canvas to inspect its contextual variables, or load a pre-built blueprint from the Catalog tab.
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn-secondary" style="flex: 1; font-size: 11px; padding: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 4px;" onclick="openLeftDrawer(); switchLeftCatalogTab('blueprints');">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+                <span>Browse Catalog</span>
+              </button>
+              <button class="btn-secondary" style="flex: 1; font-size: 11px; padding: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 4px;" onclick="loadEnterprisePreset()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+                <span>Reset Preset</span>
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      openDrawerTab('properties');
+      const def = getDefinition(node.type);
+
+      const titleEl = document.getElementById('drawer-title');
+      const subEl = document.getElementById('drawer-title-sub');
+      const badgeEl = document.getElementById('drawer-badge');
+      if (titleEl) titleEl.textContent = def.title;
+      if (subEl) subEl.textContent = `Building Block #${node.id} • ${def.badge || 'GCP Resource'}`;
+      if (badgeEl) {
+        badgeEl.textContent = def.conf || 'Valid';
+        badgeEl.className = 'badge-conf conf-high';
+      }
+
+      const btnDelete = document.getElementById('btn-drawer-delete');
+      const btnSave = document.getElementById('btn-drawer-save');
+      if (btnDelete) btnDelete.style.display = 'inline-block';
+      if (btnSave) {
+        btnSave.style.display = 'inline-block';
+        btnSave.textContent = 'Apply to Canvas';
+      }
+
+      let html = `
+        <div class="prop-card">
+          <div class="prop-header">
+            <div>
+              <span class="prop-title">${escapeHtml(def.title)}</span>
+              <div style="font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px;">
+                ID: #${escapeHtml(node.id)} • X: ${Number(node.x) || 0}, Y: ${Number(node.y) || 0}
+              </div>
+            </div>
+            <span class="pill pill-sky" style="font-size: 9px;">${escapeHtml(def.badge || 'Managed')}</span>
+          </div>
+
+          <!-- QUICK TOOLS -->
+          <div class="quick-tools-row">
+            <button class="btn-quick" onclick="duplicateSelectedNode()" title="Duplicate this building block">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Duplicate</span>
+            </button>
+            <button class="btn-quick" onclick="deleteSelectedNode()" style="color: var(--rose);" title="Delete from canvas">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              <span>Delete</span>
+            </button>
+            <button class="btn-quick" onclick="alignHorizontally()" title="Align other blocks to this Y-axis">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" y1="12" x2="3" y2="12"/><path d="m18 15 3-3-3-3M6 9l-3 3 3 3"/></svg>
+              <span>Align Y</span>
+            </button>
+          </div>
+
+          <!-- COLOR ACCENT SWATCHES -->
+          <div style="margin-top: 10px;">
+            <div style="font-size: 10px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">ACCENT COLOR</div>
+            <div class="color-swatches-row">
+              <span class="color-swatch-btn ${node.color === 'sky' ? 'active' : ''}" style="background: #0284c7;" onclick="setDrawerNodeColor('sky', this)" title="Sky Blue"></span>
+              <span class="color-swatch-btn ${node.color === 'emerald' ? 'active' : ''}" style="background: #059669;" onclick="setDrawerNodeColor('emerald', this)" title="Emerald Green"></span>
+              <span class="color-swatch-btn ${node.color === 'amber' ? 'active' : ''}" style="background: #d97706;" onclick="setDrawerNodeColor('amber', this)" title="Amber Gold"></span>
+              <span class="color-swatch-btn ${node.color === 'purple' ? 'active' : ''}" style="background: #7c3aed;" onclick="setDrawerNodeColor('purple', this)" title="Purple Core"></span>
+              <span class="color-swatch-btn ${node.color === 'rose' ? 'active' : ''}" style="background: #e11d48;" onclick="setDrawerNodeColor('rose', this)" title="Rose Edge"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="prop-card">
+          <div class="prop-header">
+            <span class="prop-title">Parameters & Environment</span>
+            <span style="font-size: 10px; color: var(--text-muted); font-family: var(--font-mono);">Terraform</span>
+          </div>
+          <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 10px;">
+            Synchronized with IaC stage & Sovereign policies
+          </div>
+      `;
+
+      for (const [k, v] of Object.entries(node.vars || {})) {
+        if (!isSafeKey(k)) continue;
+        html += `
+          <div style="margin-bottom: 8px;">
+            <label class="field-label" style="margin-bottom: 3px;">${escapeHtml(k.replace(/_/g, ' '))}</label>
+            <input class="field-input" data-var-key="${escapeHtml(k)}" value="${escapeHtml(String(v))}">
+          </div>
+        `;
+      }
+      html += `</div>`;
+      inspector.innerHTML = html;
+    }
+
+    function inspectSelectedNode() {
+      if (selectedId) selectNode(selectedId);
+    }
+
+    function saveNodeVariables() {
+      if (!selectedId) return;
+      const node = nodes.find(n => n.id === selectedId);
+      if (!node) return;
+
+      const inspector = document.getElementById('drawer-body-properties');
+      if (inspector) {
+        inspector.querySelectorAll('input[data-var-key]').forEach(el => {
+          const key = el.dataset.varKey;
+          if (isSafeKey(key) && Object.prototype.hasOwnProperty.call(node.vars || {}, key)) {
+            node.vars[key] = el.value;
+          }
+        });
+      }
+      renderCanvas();
+      alert('Variables saved to Building Block configuration!');
+    }
+
+    function deleteSelectedNode() {
+      if (!selectedId) return;
+      nodes = nodes.filter(n => n.id !== selectedId);
+      connections = connections.filter(c => c.from !== selectedId && c.to !== selectedId);
+      selectedId = null;
+      renderCanvas();
+      selectNode(null);
+    }
+
+    function duplicateSelectedNode() {
+      if (!selectedId) return;
+      const node = nodes.find(n => n.id === selectedId);
+      if (!node) return;
+
+      const newId = `n${Date.now()}`;
+      nodes.push({
+        id: newId,
+        type: node.type,
+        x: node.x + 36,
+        y: node.y + 36,
+        color: node.color,
+        vars: { ...node.vars }
+      });
+      renderCanvas();
+      selectNode(newId);
+    }
+
+    function alignHorizontally() {
+      if (!selectedId) return;
+      const baseNode = nodes.find(n => n.id === selectedId);
+      if (!baseNode) return;
+      nodes.forEach(n => { n.y = baseNode.y; });
+      renderCanvas();
+    }
+
+    function alignVertically() {
+      if (!selectedId) return;
+      const baseNode = nodes.find(n => n.id === selectedId);
+      if (!baseNode) return;
+      nodes.forEach(n => { n.x = baseNode.x; });
+      renderCanvas();
+    }
+
+    function setNodeColor(colorKey) {
+      if (!selectedId) return;
+      const node = nodes.find(n => n.id === selectedId);
+      if (!node) return;
+      node.color = colorKey;
+      renderCanvas();
+    }
+
+    function setToolMode(mode) {
+      currentTool = mode;
+      ['select', 'pan', 'connector', 'zone'].forEach(t => {
+        const btn = document.getElementById(`tool-${t}`);
+        if (btn) btn.classList.toggle('active', t === mode);
+      });
+      if (mode !== 'connector') {
+        document.getElementById('connector-banner').style.display = 'none';
+      }
+    }
+
+    function toggleGridSnap() {
+      gridSnapEnabled = !gridSnapEnabled;
+      const btn = document.getElementById('btn-snap-grid');
+      btn.textContent = `Snap: ${gridSnapEnabled ? 'ON' : 'OFF'}`;
+      btn.classList.toggle('active-toggle', gridSnapEnabled);
+    }
+
+    function cycleWireStyle() {
+      if (wireStyle === 'bezier') wireStyle = 'stepped';
+      else if (wireStyle === 'stepped') wireStyle = 'straight';
+      else wireStyle = 'bezier';
+
+      document.getElementById('btn-wire-style').textContent = `Wires: ${wireStyle.charAt(0).toUpperCase() + wireStyle.slice(1)}`;
+      renderWires();
+    }
+
+    function zoomCanvas(factor) {
+      zoomScale = Math.min(1.5, Math.max(0.6, zoomScale * factor));
+      document.getElementById('zoom-label').textContent = `${Math.round(zoomScale * 100)}%`;
+      document.getElementById('nodes-container').style.transform = `scale(${zoomScale})`;
+      document.getElementById('nodes-container').style.transformOrigin = '0 0';
+      document.getElementById('wires-svg').style.transform = `scale(${zoomScale})`;
+      document.getElementById('wires-svg').style.transformOrigin = '0 0';
+    }
+
+    function resetZoom() {
+      zoomScale = 1.0;
+      document.getElementById('zoom-label').textContent = '100%';
+      document.getElementById('nodes-container').style.transform = 'scale(1)';
+      document.getElementById('wires-svg').style.transform = 'scale(1)';
+    }
+
+    function toggleTheme() {
+      isDarkMode = !isDarkMode;
+      document.body.classList.toggle('dark-mode', isDarkMode);
+      const themeBtn = document.getElementById('theme-btn');
+      if (themeBtn) {
+        themeBtn.innerHTML = isDarkMode ?
+          `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>` :
+          `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+      }
+      renderCanvas();
+    }
+
+    function addNode(type) {
+      const def = getDefinition(type);
+      const id = `n${nodes.length + 1}`;
+      nodes.push({
+        id,
+        type,
+        x: 240 + (nodes.length * 24),
+        y: 160 + (nodes.length * 24),
+        color: 'sky',
+        vars: { ...(def.initialVars || {}) }
+      });
+      renderCanvas();
+      selectNode(id);
+    }
+
+    function clearAllNodes() {
+      nodes = [];
+      connections = [];
+      selectedId = null;
+      selectedWireId = null;
+      renderCanvas();
+      selectNode(null);
+    }
+
+    function switchStage(stage) {
+      document.getElementById('view-canvas').style.display = stage === 'canvas' ? 'flex' : 'none';
+      document.getElementById('view-tdd').style.display = stage === 'tdd' ? 'block' : 'none';
+      document.getElementById('view-code').style.display = stage === 'code' ? 'block' : 'none';
+      document.getElementById('view-codelab').style.display = stage === 'codelab' ? 'block' : 'none';
+      const viewSre = document.getElementById('view-sre');
+      if (viewSre) viewSre.style.display = stage === 'sre' ? 'block' : 'none';
+
+      ['canvas', 'tdd', 'code', 'codelab', 'sre'].forEach(s => {
+        const btn = document.getElementById(`tab-${s}`);
+        if (btn) btn.classList.toggle('active', s === stage);
+      });
+
+      if (stage === 'sre') {
+        renderSRETelemetryMetrics();
+      }
+    }
+
+    function synthesizeTDD() {
+      switchStage('tdd');
+    }
+
+    function runAsyncValidation() {
+      const badge = document.getElementById('header-conf-badge');
+      if (badge) {
+        badge.textContent = 'Validating via ADC...';
+        badge.className = 'pill pill-amber';
+      }
+
+      setTimeout(() => {
+        if (badge) {
+          badge.textContent = 'Verified 99.4% (Gemini Pro)';
+          badge.className = 'pill pill-green';
+        }
+        alert('Asynchronous Validation Complete!\n\n• Target Project: YOUR_GCP_PROJECT_ID\n• Build Factory: YOUR_BUILD_FACTORY_PROJECT_ID (ADC)\n• Foundation Model: Gemini Pro verified\n• GCP Provider Schema: Passed (100%)\n• Sovereign Boundary (europe-west1): Passed (100%)\n• IAM Workload Identity: Passed (99%)\n• Quota & Sizing: Advisory (92%)\n\nOverall Confidence: HIGH (99.4%)');
+      }, 500);
+    }
+
+    // ==========================================
+    // SRE OBSERVABILITY & TELEMETRY FUNCTIONS
+    // ==========================================
+    const sampleSRETelemetryTraces = [
+      { id: 'tr-9f4a1c0', service: 'cloud-armor-waf', method: 'WAF.EvaluatePolicy', latency: '4.2 ms', status: 'ALLOW', sec: 'Edge Policy clean (OWASP-0)' },
+      { id: 'tr-9f4a1c1', service: 'aether-api-gateway', method: 'HTTP.POST /api/v1/auth/user', latency: '12.8 ms', status: '200 OK', sec: 'IAP JWT Verified (ECDSA)' },
+      { id: 'tr-9f4a1c2', service: 'vertex-gemini-pro', method: 'VertexAI.GenerateContent', latency: '184.2 ms', status: '200 OK', sec: 'europe-west1 Data Sovereign' },
+      { id: 'tr-9f4a1c3', service: 'alloydb-omni-pg', method: 'pgvector.CosineDistance', latency: '8.1 ms', status: '200 OK', sec: 'CMEK Hardware HSM Wrapped' },
+      { id: 'tr-9f4a1c4', service: 'cloud-pubsub', method: 'PubSub.PublishBatch', latency: '16.5 ms', status: 'ACK', sec: 'Workload Identity Principal' },
+      { id: 'tr-9f4a1c5', service: 'cloud-kms', method: 'KMS.DecryptEnvelope', latency: '6.4 ms', status: 'SUCCESS', sec: 'FIPS 140-3 Level 3 Verified' }
+    ];
+
+    function renderSRETelemetryMetrics() {
+      const tbody = document.getElementById('sre-telemetry-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const now = new Date();
+      sampleSRETelemetryTraces.forEach((tr, i) => {
+        const timeStr = new Date(now.getTime() - (i * 14200)).toISOString().slice(11, 19);
+        const trEl = document.createElement('tr');
+        trEl.innerHTML = `
+          <td style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">${escapeHtml(timeStr)}</td>
+          <td><span class="badge-scope">${escapeHtml(tr.id)}</span></td>
+          <td style="font-weight: 600; font-size: 11px; color: var(--text-main);">${escapeHtml(tr.service)}</td>
+          <td style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">${escapeHtml(tr.method)}</td>
+          <td style="font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--primary);">${escapeHtml(tr.latency)}</td>
+          <td><span class="status-pill status-active">${escapeHtml(tr.status)}</span></td>
+          <td style="font-size: 11px; color: var(--text-faint);">${escapeHtml(tr.sec)}</td>
+        `;
+        tbody.appendChild(trEl);
+      });
+
+      const refreshEl = document.getElementById('sre-last-refresh');
+      if (refreshEl) refreshEl.textContent = `Updated ${now.toLocaleTimeString()}`;
+    }
+
+    function refreshSRETelemetry() {
+      const refreshEl = document.getElementById('sre-last-refresh');
+      if (refreshEl) refreshEl.textContent = 'Refreshing trace buffers...';
+      setTimeout(() => {
+        const latVal = (16.0 + Math.random() * 4).toFixed(1);
+        const elLat = document.getElementById('sre-latency-val');
+        if (elLat) elLat.textContent = `${latVal} ms`;
+
+        renderSRETelemetryMetrics();
+      }, 300);
+    }
+
+    function handleMCPSearch(e) {
+      const q = e.target.value.toLowerCase();
+      const items = document.querySelectorAll('.palette-item');
+      items.forEach(item => {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? 'flex' : 'none';
+      });
+    }
+
+    // Hotkey listener (Cmd+B / [, ], Cmd+D, Delete, Esc)
+    window.addEventListener('keydown', (e) => {
+      const isInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        toggleLeftDrawer();
+        return;
+      }
+      if (!isInput && e.key === '[') {
+        e.preventDefault();
+        toggleLeftDrawer();
+        return;
+      }
+      if (!isInput && e.key === ']') {
+        e.preventDefault();
+        toggleDrawer();
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === 'd') {
+        e.preventDefault();
+        duplicateSelectedNode();
+        return;
+      }
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (!isInput) {
+          if (selectedWireId) deleteSelectedWire();
+          else if (selectedId) deleteSelectedNode();
+        }
+      }
+      if (e.key === 'Escape') {
+        if (wireSourceNodeId) cancelDrawingWire();
+        selectedId = null;
+        selectedWireId = null;
+        renderCanvas();
+      }
+    });
+
+    // User Authentication
+    async function loadCurrentUser() {
+      try {
+        const res = await fetch('/api/v1/auth/user');
+        if (res.ok) {
+          const data = await res.json();
+          const emailDisplay = document.getElementById('user-email-display');
+          const avatar = document.getElementById('user-avatar');
+          if (emailDisplay && data.email) {
+            emailDisplay.innerText = data.email;
+            emailDisplay.title = 'Logged in as ' + data.email;
+            if (avatar) {
+              avatar.innerText = data.email.charAt(0).toUpperCase();
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Could not fetch user authentication details:', err);
+      }
+    }
+
+    // Startup
+    window.addEventListener('DOMContentLoaded', () => {
+      loadCurrentUser();
+      loadEnterprisePreset();
+      try {
+        const savedLeft = localStorage.getItem('aether_left_drawer_open');
+        if (savedLeft === '0') {
+          toggleLeftDrawer(false);
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>

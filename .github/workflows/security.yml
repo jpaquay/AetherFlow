@@ -1,0 +1,116 @@
+name: Security
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+  schedule:
+    # Advisories land continuously; catch them even when the repo is quiet.
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.x
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      # Runtime dependencies are what ships to users - fail on those.
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      # Dev tooling still matters for supply-chain safety, but a finding there
+      # should not block a release, so report without failing.
+      - name: Audit all dependencies (report only)
+        run: npm audit --audit-level=moderate || true
+
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  codeql:
+    name: CodeQL
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      security-events: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+
+      - uses: github/codeql-action/analyze@v4
+        with:
+          output: codeql-results
+          # Private personal repos without GHAS Code Scanning reject SARIF API upload (403);
+          # write SARIF to disk and retain as a workflow artifact + summary instead.
+          upload: ${{ github.event.repository.private && 'never' || 'always' }}
+
+      - name: Summarize CodeQL SARIF
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob, json
+          files = sorted(glob.glob("codeql-results/*.sarif"))
+          print("### CodeQL Static Analysis Summary\n")
+          if not files:
+              print("No SARIF files produced.")
+          for path in files:
+              data = json.load(open(path, encoding="utf-8"))
+              runs = data.get("runs", [])
+              results = [r for run in runs for r in run.get("results", [])]
+              print(f"- `{path}`: **{len(results)}** finding(s)")
+              for res in results[:20]:
+                  rule = res.get("ruleId", "unknown")
+                  level = res.get("level", "note")
+                  msg = (res.get("message") or {}).get("text", "").splitlines()[0]
+                  print(f"  - `[{level}]` `{rule}`: {msg}")
+          PY
+
+      - name: Upload CodeQL SARIF artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: codeql-sarif
+          path: codeql-results/
+          if-no-files-found: warn
+          retention-days: 14
+
+  backend-security-tests:
+    name: Backend security regression tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.x
+          cache: 'npm'
+
+      - run: npm ci --no-audit --no-fund
+
+      # Path traversal, auth gate, payload limits and error-body hygiene.
+      - name: Run backend security suite
+        run: npm test --workspace=packages/fossflow-backend

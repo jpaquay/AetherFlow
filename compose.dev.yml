@@ -1,0 +1,16 @@
+services:
+  fossflow:
+    build: .
+    ports:
+      # Only the SPA port is published. The API is reached via the nginx
+      # proxy at /api/; the backend itself binds to loopback inside the
+      # container.
+      - "3000:80"
+    environment:
+      - NODE_ENV=development
+      - ENABLE_SERVER_STORAGE=true
+      - STORAGE_PATH=/data/diagrams
+      - ENABLE_GIT_BACKUP=false
+      - FOSSFLOW_TOKEN=${FOSSFLOW_TOKEN:-}
+    volumes:
+      - ./diagrams:/data/diagrams

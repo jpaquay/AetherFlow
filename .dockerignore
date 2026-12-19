@@ -1,0 +1,30 @@
+.git
+.github
+node_modules
+**/node_modules
+**/dist
+**/build
+diagrams
+e2e-tests
+terraform
+.pytest_cache
+.vscode
+
+# Local scratch artifacts that should never enter the build context
+*.png
+*.svg
+*.webm
+aether_*
+!aether_designer.html
+architecture_overview.html
+render_arch.html
+test-app.html
+
+# Docs
+CHANGELOG.md
+*.md
+!README.md
+
+.env
+.env.*
+!.env.example

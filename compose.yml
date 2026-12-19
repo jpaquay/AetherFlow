@@ -1,0 +1,18 @@
+services:
+  fossflow:
+    image: stnsmith/fossflow:latest
+    pull_policy: always
+    ports:
+      - 80:80
+    environment:
+      - NODE_ENV=production
+      - ENABLE_SERVER_STORAGE=${ENABLE_SERVER_STORAGE:-true}
+      - STORAGE_PATH=/data/diagrams
+      - ENABLE_GIT_BACKUP=${ENABLE_GIT_BACKUP:-false}
+      # Set FOSSFLOW_TOKEN in a .env file to require a bearer token on the
+      # storage API. Without it, anyone who can reach this port can read,
+      # overwrite and delete every diagram.
+      - FOSSFLOW_TOKEN=${FOSSFLOW_TOKEN:-}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
+    volumes:
+      - ./diagrams:/data/diagrams
