@@ -1,6 +1,5 @@
 import type {
   Connector,
-  ConnectorStyle,
   Model,
   ModelItem,
   View,
@@ -1072,7 +1071,7 @@ export function workflowGraphToFossflowModel(graph: WorkflowGraphV1): Model {
       connector.description = edge.label.slice(0, 1000);
     }
     if (edge.style !== undefined) {
-      connector.style = edge.style as ConnectorStyle;
+      connector.style = edge.style;
     }
     if (edge.showArrow !== undefined) {
       connector.showArrow = edge.showArrow;
